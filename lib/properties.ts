@@ -1,5 +1,6 @@
+import { randomUUID } from 'crypto'
 import { z } from 'zod'
-import { db, iso, isId, type Row } from './db'
+import { db, iso, isId, list, type Row } from './db'
 
 export { isId }
 
@@ -67,9 +68,9 @@ export function toPropertyJSON(r: Row): PropertyJSON {
     securityDeposit: (r.security_deposit as string) ?? '',
     year: (r.year as string) ?? '',
     description: (r.description as string) ?? '',
-    features: (r.features as string[]) ?? [],
-    images: (r.images as string[]) ?? [],
-    videos: (r.videos as string[]) ?? [],
+    features: list(r.features),
+    images: list(r.images),
+    videos: list(r.videos),
     status: (r.status as PropertyInput['status']) ?? 'published',
     featured: !!r.featured,
     createdAt: iso(r.created_at),
@@ -80,9 +81,9 @@ export function toPropertyJSON(r: Row): PropertyJSON {
 export async function insertProperty(p: PropertyInput) {
   const sql = await db()
   const rows = await sql`
-    INSERT INTO properties (title, location, price, property_type, measurement, bedrooms, bathrooms, balconies,
+    INSERT INTO properties (id, title, location, price, property_type, measurement, bedrooms, bathrooms, balconies,
       security_deposit, year, description, features, images, videos, status, featured)
-    VALUES (${p.title}, ${p.location}, ${p.price}, ${p.propertyType}, ${p.measurement}, ${p.bedrooms}, ${p.bathrooms},
+    VALUES (${randomUUID()}, ${p.title}, ${p.location}, ${p.price}, ${p.propertyType}, ${p.measurement}, ${p.bedrooms}, ${p.bathrooms},
       ${p.balconies}, ${p.securityDeposit}, ${p.year}, ${p.description}, ${p.features}, ${p.images}, ${p.videos},
       ${p.status}, ${p.featured})
     RETURNING *`
@@ -165,7 +166,7 @@ let seeded = false
 export async function ensurePropertiesSeeded() {
   if (seeded) return
   const sql = await db()
-  const [{ count }] = await sql`SELECT count(*)::int AS count FROM properties`
+  const [{ count }] = await sql`SELECT count(*) AS count FROM properties`
   if (count === 0) {
     for (const p of SEED) await insertProperty(propertyInput.parse(p))
   }

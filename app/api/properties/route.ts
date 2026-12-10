@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   const q = params.get('q')?.trim()
   if (q) {
     const pattern = `%${q.replace(/[\\%_]/g, '\\$&')}%`
-    add((n) => `(title ILIKE ${n} OR location ILIKE ${n} OR description ILIKE ${n})`, pattern)
+    add((n) => `(title LIKE ${n} ESCAPE '\\' OR location LIKE ${n} ESCAPE '\\' OR description LIKE ${n} ESCAPE '\\')`, pattern)
   }
   const type = params.get('type')
   if (type) add((n) => `property_type = ${n}`, type)

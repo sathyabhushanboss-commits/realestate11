@@ -11,10 +11,10 @@ export default async function AdminDashboard() {
 
   const [[counts], recentRows] = await Promise.all([
     sql`
-      SELECT (SELECT count(*)::int FROM properties) AS properties,
-             (SELECT count(*)::int FROM properties WHERE status = 'published') AS published,
-             (SELECT count(*)::int FROM users WHERE role = 'user') AS users,
-             (SELECT count(*)::int FROM enquiries WHERE status = 'new') AS new_enquiries`,
+      SELECT (SELECT count(*) FROM properties) AS properties,
+             (SELECT count(*) FROM properties WHERE status = 'published') AS published,
+             (SELECT count(*) FROM users WHERE role = 'user') AS users,
+             (SELECT count(*) FROM enquiries WHERE status = 'new') AS new_enquiries`,
     sql.query(`${ENQUIRY_SELECT} ORDER BY e.created_at DESC LIMIT 6`),
   ])
   const { properties, published, users, new_enquiries: newEnquiries } = counts as Record<string, number>

@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { NextResponse } from 'next/server'
+import { randomUUID } from 'crypto'
 import bcrypt from 'bcryptjs'
 import { db } from './db'
 import { AUTH_COOKIE, SESSION_MAX_AGE, signSession, verifySession, type Role, type SessionPayload } from './jwt'
@@ -41,8 +42,8 @@ export async function createUser(data: { name: string; email: string; phone?: st
   const sql = await db()
   const passwordHash = await hashPassword(data.password)
   const rows = await sql`
-    INSERT INTO users (name, email, phone, password_hash, role)
-    VALUES (${data.name}, ${data.email.toLowerCase()}, ${data.phone ?? ''}, ${passwordHash}, ${data.role})
+    INSERT INTO users (id, name, email, phone, password_hash, role)
+    VALUES (${randomUUID()}, ${data.name}, ${data.email.toLowerCase()}, ${data.phone ?? ''}, ${passwordHash}, ${data.role})
     RETURNING *`
   return rows[0] as UserRecord
 }
@@ -93,18 +94,22 @@ export async function requireApiSession(role?: Role): Promise<Guard> {
   return { session }
 }
 
-// Creates the first admin from ADMIN_EMAIL / ADMIN_PASSWORD if no admin exists yet
+// The ADMIN_EMAIL / ADMIN_PASSWORD account always exists, is an admin and uses that password,
+// so changing the password in the env file (and restarting) is how the main admin login is reset
 export async function ensureAdminSeeded() {
-  const email = process.env.ADMIN_EMAIL?.toLowerCase()
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
   const password = process.env.ADMIN_PASSWORD
   if (!email || !password) return
 
+  const existing = await findUserByEmail(email)
+  if (!existing) {
+    await createUser({ name: 'Administrator', email, password, role: 'admin' })
+    return
+  }
+  if (existing.role === 'admin' && (await verifyPassword(password, existing.password_hash))) return
+
   const sql = await db()
-  const admins = await sql`SELECT 1 FROM users WHERE role = 'admin' LIMIT 1`
-  if (admins.length > 0) return
   const passwordHash = await hashPassword(password)
   await sql`
-    INSERT INTO users (name, email, password_hash, role)
-    VALUES ('Administrator', ${email}, ${passwordHash}, 'admin')
-    ON CONFLICT (email) DO NOTHING`
+    UPDATE users SET role = 'admin', password_hash = ${passwordHash}, updated_at = now() WHERE id = ${existing.id}`
 }

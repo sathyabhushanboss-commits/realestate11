@@ -17,7 +17,6 @@ const SECTIONS: LegalSection[] = [
       'Contact details you give us: name, mobile number and email address.',
       'Enquiry details: the property or service you are interested in, preferred site-visit dates and your messages.',
       'Account details: your login email, a securely hashed password (we never store your actual password) and your saved properties.',
-      'Verification codes: one-time codes (OTP) sent to your email are stored only in hashed form and deleted automatically after 10 minutes.',
       'Technical data: browser type, device and pages visited, collected through standard server logs.',
     ],
   },

@@ -10,7 +10,7 @@ export default async function AccountOverview() {
   const sql = await db()
 
   const [[saved], enquiryRows] = await Promise.all([
-    sql`SELECT count(*)::int AS count FROM favorites WHERE user_id = ${session.sub}`,
+    sql`SELECT count(*) AS count FROM favorites WHERE user_id = ${session.sub}`,
     sql.query(`${ENQUIRY_SELECT} WHERE e.user_id = $1 ORDER BY e.created_at DESC LIMIT 5`, [session.sub]),
   ])
   const enquiries = enquiryRows.map(toEnquiryJSON)

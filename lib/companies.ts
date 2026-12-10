@@ -1,5 +1,5 @@
 import path from 'path'
-import { db, iso } from './db'
+import { db, iso, list, type Row } from './db'
 
 // Uploaded media stays on disk; page content lives in Postgres
 export const STORAGE_DIR = path.join(process.cwd(), 'storage')
@@ -92,10 +92,10 @@ export function isCompanySlug(value: string): value is CompanySlug {
 
 async function readAll(): Promise<Record<CompanySlug, Company>> {
   const result = structuredClone(DEFAULTS)
-  let rows: Record<string, any>[] // eslint-disable-line @typescript-eslint/no-explicit-any
+  let rows: Row[]
   try {
     const sql = await db()
-    rows = await sql`SELECT * FROM companies WHERE slug = ANY(${[...COMPANY_SLUGS]})`
+    rows = await sql`SELECT * FROM companies WHERE slug IN (SELECT value FROM json_each(${[...COMPANY_SLUGS]}))`
   } catch (error) {
     // Public company pages still render with their default content if the database is down
     console.error('Companies: database unavailable', error)
@@ -103,15 +103,15 @@ async function readAll(): Promise<Record<CompanySlug, Company>> {
   }
   for (const row of rows) {
     const slug = row.slug as CompanySlug
-    const priceList = (row.price_list ?? []) as Partial<PriceItem>[]
+    const priceList = list<Partial<PriceItem>>(row.price_list)
     result[slug] = {
       ...DEFAULTS[slug],
       name: row.name,
       tagline: row.tagline,
       description: row.description,
-      highlights: row.highlights,
-      images: row.images,
-      videos: row.videos,
+      highlights: list(row.highlights),
+      images: list(row.images),
+      videos: list(row.videos),
       priceList: priceList.map((item) => ({
         id: item.id ?? '',
         type: item.type ?? '',
@@ -139,11 +139,10 @@ export async function getCompany(slug: CompanySlug): Promise<Company> {
 
 export async function saveCompany(slug: CompanySlug, data: Omit<Company, 'slug' | 'updatedAt'>) {
   const sql = await db()
-  const priceList = JSON.stringify(data.priceList)
   await sql`
     INSERT INTO companies (slug, name, tagline, description, highlights, images, videos, price_list, price_note, updated_at)
     VALUES (${slug}, ${data.name}, ${data.tagline}, ${data.description}, ${data.highlights}, ${data.images},
-      ${data.videos}, ${priceList}::jsonb, ${data.priceNote}, now())
+      ${data.videos}, ${data.priceList}, ${data.priceNote}, now())
     ON CONFLICT (slug) DO UPDATE SET
       name = EXCLUDED.name, tagline = EXCLUDED.tagline, description = EXCLUDED.description,
       highlights = EXCLUDED.highlights, images = EXCLUDED.images, videos = EXCLUDED.videos,

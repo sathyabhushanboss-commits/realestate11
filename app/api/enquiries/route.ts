@@ -1,9 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
+import { randomUUID } from 'crypto'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { getSession, requireApiSession } from '@/lib/auth'
 import { isId } from '@/lib/properties'
 import { ENQUIRY_SELECT, toEnquiryJSON } from '@/lib/enquiries'
+import { sendEnquiryEmails } from '@/lib/mailer'
 
 const schema = z.object({
   name: z.string().trim().min(2, 'Name is required').max(80),
@@ -27,13 +29,21 @@ export async function POST(request: NextRequest) {
   const e = parsed.data
   // An account or property that no longer exists is stored as null rather than failing the enquiry
   const [doc] = await sql`
-    INSERT INTO enquiries (user_id, property_id, name, email, phone, message, type, preferred_date)
+    INSERT INTO enquiries (id, user_id, property_id, name, email, phone, message, type, preferred_date)
     VALUES (
+      ${randomUUID()},
       (SELECT id FROM users WHERE id = ${session?.sub ?? null}),
       (SELECT id FROM properties WHERE id = ${e.property ?? null}),
       ${e.name}, ${e.email}, ${e.phone}, ${e.message}, ${e.type}, ${e.preferredDate}
     )
-    RETURNING id`
+    RETURNING id, property_id`
+
+  // Email the team (and the customer) after responding, so the form isn't slowed down
+  after(async () => {
+    const [property] = doc.property_id ? await sql`SELECT title FROM properties WHERE id = ${doc.property_id}` : []
+    await sendEnquiryEmails({ ...e, propertyTitle: property?.title ?? null })
+  })
+
   return NextResponse.json({ ok: true, id: String(doc.id) }, { status: 201 })
 }
 

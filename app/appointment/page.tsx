@@ -8,6 +8,7 @@ export default function AppointmentPage() {
   const router = useRouter()
 
   const [loading, setLoading] = useState(false)
+  const [booked, setBooked] = useState<null | Record<string, string>>(null)
 
   const [form, setForm] = useState({
     name: '',
@@ -69,42 +70,9 @@ export default function AppointmentPage() {
         return
       }
 
-      // WHATSAPP
-      const whatsappMessage = `
-New Appointment Booking
-
-Full Name: ${form.name}
-
-Email: ${form.email}
-
-Phone: ${form.phone}
-
-Country: ${form.country}
-
-Preferred Date: ${form.date}
-
-Preferred Time: ${form.time}
-
-Additional Message:
-${form.message}
-      `
-
-      const whatsappURL =
-        `https://wa.me/919741021116?text=${encodeURIComponent(whatsappMessage)}`
-
-      window.open(whatsappURL, '_blank')
-
-      alert('Appointment request sent successfully!')
-
-      setForm({
-        name: '',
-        email: '',
-        phone: '',
-        country: '',
-        date: '',
-        time: '',
-        message: '',
-      })
+      // Show the confirmation screen; WhatsApp/Calendly open from real button clicks there,
+      // which browsers don't block the way they block pop-ups opened after a network request
+      setBooked({ ...form })
 
     } catch (error) {
 
@@ -155,7 +123,9 @@ ${form.message}
           </button>
         </div>
 
-        {/* FORM */}
+        {booked ? (
+          <BookingConfirmed booking={booked} onClose={() => router.push('/')} />
+        ) : (
         <form
           onSubmit={handleSubmit}
           className="p-5 md:p-8"
@@ -347,13 +317,73 @@ ${form.message}
               {
                 loading
                   ? 'Sending...'
-                  : 'Send to WhatsApp'
+                  : 'Book Appointment'
               }
             </button>
 
           </div>
         </form>
+        )}
       </div>
     </main>
+  )
+}
+
+const WHATSAPP_NUMBER = '919741021116'
+const CALENDLY_URL = process.env.NEXT_PUBLIC_CALENDLY_URL || ''
+
+function BookingConfirmed({ booking, onClose }: { booking: Record<string, string>; onClose: () => void }) {
+  const whatsappMessage = [
+    'New Appointment Booking',
+    `Name: ${booking.name}`,
+    `Email: ${booking.email}`,
+    `Phone: ${booking.phone}`,
+    booking.country && `Country: ${booking.country}`,
+    `Preferred Date: ${booking.date}`,
+    `Preferred Time: ${booking.time}`,
+    booking.message && `Message: ${booking.message}`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+
+  const calendly = CALENDLY_URL
+    ? `${CALENDLY_URL}${CALENDLY_URL.includes('?') ? '&' : '?'}${new URLSearchParams({ name: booking.name, email: booking.email })}`
+    : ''
+
+  return (
+    <div className="p-6 md:p-10 text-center">
+      <div className="mx-auto w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl">✓</div>
+      <h2 className="mt-5 text-2xl md:text-3xl font-bold text-[#4A1F12]">Appointment request received</h2>
+      <p className="mt-3 text-[#4A1F12]/75 max-w-xl mx-auto">
+        Thank you, {booking.name}. Our team has been notified by email
+        {booking.email ? ' and a confirmation is on its way to your inbox' : ''}. We&apos;ll call you to confirm your
+        visit on {booking.date} ({booking.time}).
+      </p>
+
+      <div className={`mt-8 grid gap-4 max-w-xl mx-auto ${calendly ? 'md:grid-cols-2' : ''}`}>
+        <a
+          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-[#1FA855] hover:bg-[#178c46] text-white py-4 rounded-2xl text-lg font-semibold transition-all"
+        >
+          Send on WhatsApp
+        </a>
+        {calendly && (
+          <a
+            href={calendly}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-[#9B1C1C] hover:bg-[#8B1E1E] text-white py-4 rounded-2xl text-lg font-semibold transition-all"
+          >
+            Pick exact time on Calendly
+          </a>
+        )}
+      </div>
+
+      <button type="button" onClick={onClose} className="mt-6 text-[#4A1F12]/70 hover:text-[#9B1C1C] font-medium">
+        Back to home
+      </button>
+    </div>
   )
 }

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { requireApiSession } from '@/lib/auth'
+import { hashPassword, requireApiSession } from '@/lib/auth'
 import { isId } from '@/lib/properties'
 
 const notFound = () => NextResponse.json({ error: 'User not found' }, { status: 404 })
@@ -10,6 +10,7 @@ const updateSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   phone: z.string().trim().max(20).optional(),
   role: z.enum(['admin', 'user']).optional(),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(100).optional(),
 })
 
 export async function PATCH(request: NextRequest, ctx: RouteContext<'/api/users/[id]'>) {
@@ -26,11 +27,13 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<'/api/users/
     return NextResponse.json({ error: 'You cannot remove your own admin access' }, { status: 400 })
   }
 
-  const { name = null, phone = null, role = null } = parsed.data
+  const { name = null, phone = null, role = null, password } = parsed.data
+  const passwordHash = password ? await hashPassword(password) : null
   const sql = await db()
   const [user] = await sql`
     UPDATE users SET name = COALESCE(${name}, name), phone = COALESCE(${phone}, phone),
-      role = COALESCE(${role}, role), updated_at = now()
+      role = COALESCE(${role}, role), password_hash = COALESCE(${passwordHash}, password_hash),
+      updated_at = now()
     WHERE id = ${id}
     RETURNING id, name, email, phone, role`
   return user ? NextResponse.json({ ...user, _id: user.id }) : notFound()

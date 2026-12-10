@@ -10,7 +10,7 @@ export async function GET() {
   const sql = await db()
   const rows = await sql`
     SELECT u.id, u.name, u.email, u.phone, u.role, u.created_at,
-           (SELECT count(*)::int FROM favorites f WHERE f.user_id = u.id) AS favorites
+           (SELECT count(*) FROM favorites f WHERE f.user_id = u.id) AS favorites
     FROM users u ORDER BY u.created_at DESC`
   return NextResponse.json(
     rows.map((u) => ({

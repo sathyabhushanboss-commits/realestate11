@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Trash2, X } from 'lucide-react'
+import { KeyRound, Trash2, X } from 'lucide-react'
 import { PageHeader } from '@/components/PanelShell'
 
 interface UserRow {
@@ -53,6 +53,20 @@ export default function AdminUsersPage() {
       body: JSON.stringify({ role }),
     })
     if (res.ok) setUsers((list) => list.map((x) => (x._id === u._id ? { ...x, role } : x)))
+    else setError((await res.json()).error)
+  }
+
+  // Replaces "forgot password" now that there are no emailed codes
+  const setPassword = async (u: UserRow) => {
+    const password = prompt(`New password for ${u.name} (at least 8 characters):`)
+    if (password === null) return
+    setError('')
+    const res = await fetch(`/api/users/${u._id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    })
+    if (res.ok) alert(`Password updated. Share it with ${u.name} privately.`)
     else setError((await res.json()).error)
   }
 
@@ -158,6 +172,9 @@ export default function AdminUsersPage() {
                   <option value="user">User</option>
                   <option value="admin">Admin</option>
                 </select>
+                <button onClick={() => setPassword(u)} className="p-2.5 rounded-lg text-bronze hover:bg-bronze/10" aria-label="Set password" title="Set password">
+                  <KeyRound className="w-4 h-4" />
+                </button>
                 <button onClick={() => remove(u)} className="p-2.5 rounded-lg text-ruby hover:bg-ruby/10" aria-label="Delete user">
                   <Trash2 className="w-4 h-4" />
                 </button>
