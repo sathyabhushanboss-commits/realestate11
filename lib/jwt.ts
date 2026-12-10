@@ -1,3 +1,4 @@
+import { createHmac } from 'crypto'
 import jwt from 'jsonwebtoken'
 
 // Kept free of next/headers and the database so proxy.ts can import it too
@@ -13,15 +14,16 @@ export interface SessionPayload {
   email: string
 }
 
+// Signing key for login sessions. Prefer JWT_SECRET; if it isn't set, derive one from the
+// private admin/email passwords in the env (never from anything in this public code).
 function secret() {
-  const value = process.env.JWT_SECRET
-  if (!value) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('JWT_SECRET must be set in production')
-    }
-    return 'dev-only-secret-change-me'
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET
+  const privateValues = [process.env.ADMIN_PASSWORD, process.env.EMAIL_PASS].filter(Boolean).join('|')
+  if (privateValues) return createHmac('sha256', 'sml-session-key').update(privateValues).digest('hex')
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Set JWT_SECRET (or ADMIN_PASSWORD) in the environment')
   }
-  return value
+  return 'dev-only-secret-change-me'
 }
 
 export function signSession(payload: SessionPayload) {

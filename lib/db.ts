@@ -1,4 +1,5 @@
 import fs from 'fs'
+import os from 'os'
 import path from 'path'
 import Database from 'better-sqlite3'
 
@@ -96,7 +97,12 @@ function bindable(value: unknown) {
 }
 
 function open() {
-  const file = path.resolve(process.env.DATABASE_PATH || path.join(process.cwd(), 'storage', 'data.db'))
+  // On Vercel the app folder is read-only, so use its temp folder. Pages then work, but anything
+  // saved there is lost whenever Vercel restarts the server (bookings still arrive by email).
+  const fallback = process.env.VERCEL
+    ? path.join(os.tmpdir(), 'ruby-estates.db')
+    : path.join(process.cwd(), 'storage', 'data.db')
+  const file = path.resolve(process.env.DATABASE_PATH || fallback)
   fs.mkdirSync(path.dirname(file), { recursive: true })
 
   const conn = new Database(file)

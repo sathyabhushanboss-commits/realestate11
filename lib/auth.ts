@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { NextResponse } from 'next/server'
-import { randomUUID } from 'crypto'
+import { createHash, randomUUID, timingSafeEqual } from 'crypto'
 import bcrypt from 'bcryptjs'
 import { db } from './db'
 import { AUTH_COOKIE, SESSION_MAX_AGE, signSession, verifySession, type Role, type SessionPayload } from './jwt'
@@ -94,22 +94,44 @@ export async function requireApiSession(role?: Role): Promise<Guard> {
   return { session }
 }
 
-// The ADMIN_EMAIL / ADMIN_PASSWORD account always exists, is an admin and uses that password,
-// so changing the password in the env file (and restarting) is how the main admin login is reset
-export async function ensureAdminSeeded() {
-  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
-  const password = process.env.ADMIN_PASSWORD
-  if (!email || !password) return
+// ---------- Fixed admin login ----------
+// The main admin signs in with a fixed email and password (ADMIN_EMAIL / ADMIN_PASSWORD env vars)
+// that never touch the database, so admin sign-in works even where there is no database (e.g. Vercel).
+// The password lives only in the env, never in this (public) code.
+const DEFAULT_ADMIN_EMAIL = 'hello@srimeghalakshmigroup.in'
+export const FIXED_ADMIN_ID = 'admin'
 
-  const existing = await findUserByEmail(email)
-  if (!existing) {
-    await createUser({ name: 'Administrator', email, password, role: 'admin' })
-    return
+export function isFixedAdminEmail(email: string) {
+  const adminEmail = (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim().toLowerCase()
+  return Boolean(process.env.ADMIN_PASSWORD) && email.trim().toLowerCase() === adminEmail
+}
+
+export async function isFixedAdminLogin(email: string, password: string) {
+  const adminPassword = process.env.ADMIN_PASSWORD
+  if (!adminPassword || !isFixedAdminEmail(email)) return false
+  // Compare digests so the check takes the same time whatever was typed
+  const a = createHash('sha256').update(password).digest()
+  const b = createHash('sha256').update(adminPassword).digest()
+  return timingSafeEqual(a, b)
+}
+
+// Session for the fixed admin. If a database is available, link it to a matching admin row
+// so account pages work locally; if not, sign in anyway.
+export async function startFixedAdminSession(email: string, password: string) {
+  let id = FIXED_ADMIN_ID
+  try {
+    const existing = await findUserByEmail(email)
+    if (existing) {
+      id = existing.id
+      if (existing.role !== 'admin') {
+        const sql = await db()
+        await sql`UPDATE users SET role = 'admin', updated_at = now() WHERE id = ${existing.id}`
+      }
+    } else {
+      id = (await createUser({ name: 'Administrator', email, password, role: 'admin' })).id
+    }
+  } catch (error) {
+    console.warn('Admin signed in without a database:', (error as Error).message)
   }
-  if (existing.role === 'admin' && (await verifyPassword(password, existing.password_hash))) return
-
-  const sql = await db()
-  const passwordHash = await hashPassword(password)
-  await sql`
-    UPDATE users SET role = 'admin', password_hash = ${passwordHash}, updated_at = now() WHERE id = ${existing.id}`
+  await startSession({ id, role: 'admin', name: 'Administrator', email: email.trim().toLowerCase() })
 }
