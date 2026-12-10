@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/api/', '/admin/', '/account/', '/login', '/register', '/forgot-password'],
+      disallow: ['/api/', '/admin/', '/account/', '/login'],
     },
     sitemap: 'https://www.srimeghalakshmi.in/sitemap.xml',
     host: 'https://www.srimeghalakshmi.in',
