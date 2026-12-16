@@ -3,10 +3,11 @@ import Link from 'next/link'
 import { COMPANY_LABELS, LISTING_FOR_LABELS } from '@/lib/listingOptions'
 import type { PropertyJSON } from '@/lib/properties'
 
-// Uploads and links to other sites skip the image optimiser
-export const skipOptimiser = (src: string) => !src.startsWith('/') || src.startsWith('/api/')
+// Only links to other sites skip the image optimiser
+export const skipOptimiser = (src: string) => !src.startsWith('/')
 
-export default function PropertyCard({ property: p, showCompany = false }: { property: PropertyJSON; showCompany?: boolean }) {
+// first: the photo is near the top of the page, so load it straight away
+export default function PropertyCard({ property: p, showCompany = false, first = false }: { property: PropertyJSON; showCompany?: boolean; first?: boolean }) {
   const facts = [...new Set([p.propertyType, p.bedrooms, p.measurement].filter(Boolean))]
   const href = `/properties/${p._id}`
 
@@ -20,6 +21,8 @@ export default function PropertyCard({ property: p, showCompany = false }: { pro
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             unoptimized={skipOptimiser(p.images[0])}
+            loading={first ? 'eager' : 'lazy'}
+            fetchPriority={first ? 'high' : 'auto'}
             className="object-cover"
           />
         ) : (

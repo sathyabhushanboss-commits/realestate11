@@ -30,7 +30,7 @@ const COMPANIES: { slug: CompanySlug; name: string; title: string; image: string
 
 export default function GroupServicesCta() {
   return (
-    <section className="bg-ivory py-16 md:py-24 font-sans" aria-labelledby="group-heading">
+    <section className="lazy-section bg-ivory py-16 md:py-24 font-sans" aria-labelledby="group-heading">
       <div className="container-x">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div className="max-w-2xl">
@@ -75,10 +75,13 @@ export default function GroupServicesCta() {
                     <li key={service.title}>
                       <Link
                         href={`${href}#${serviceAnchor(service.title)}`}
-                        className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-[0.95rem] text-bronze hover:bg-sand/60 hover:text-ruby transition"
+                        className="flex items-center gap-3 px-2 py-2 rounded-lg text-[0.95rem] text-bronze hover:bg-sand/60 hover:text-ruby transition"
                       >
+                        <span className="relative w-14 h-11 shrink-0 rounded-lg overflow-hidden bg-sand">
+                          <Image src={service.image} alt="" fill sizes="56px" className="object-cover" />
+                        </span>
                         {service.title}
-                        <ChevronRight className="w-4 h-4 shrink-0 text-gold-deep" />
+                        <ChevronRight className="ml-auto w-4 h-4 shrink-0 text-gold-deep" />
                       </Link>
                     </li>
                   ))}

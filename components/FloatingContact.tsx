@@ -95,7 +95,7 @@ export default function FloatingContact() {
 
         {/* EMAIL */}
         <a
-          href="mailto:hello@srimeghalakshmi.in"
+          href="mailto:hello@srimeghalakshmigroup.in"
           className="group"
         >
 

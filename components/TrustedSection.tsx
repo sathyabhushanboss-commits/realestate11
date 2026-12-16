@@ -1,5 +1,3 @@
-'use client'
-
 const brands = [
   'Luxury Living',
   'Premium Villas',
@@ -38,6 +36,7 @@ export default function TrustedSection() {
 
             <div
               key={index}
+              aria-hidden={index >= brands.length}
               className="flex items-center gap-6 mx-10"
             >
 
@@ -45,11 +44,11 @@ export default function TrustedSection() {
               <div className="w-3 h-3 rounded-full bg-[#D4A017] shadow-[0_0_20px_rgba(212,160,23,1)]"></div>
 
               {/* TEXT */}
-              <h3 className="text-2xl md:text-5xl font-black text-white/90">
+              <p className="text-2xl md:text-5xl font-black text-white/90">
 
                 {brand}
 
-              </h3>
+              </p>
 
             </div>
 

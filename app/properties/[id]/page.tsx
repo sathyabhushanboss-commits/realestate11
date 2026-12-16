@@ -1,55 +1,77 @@
-'use client'
-
-import { useEffect, useState } from 'react'
-import Image from 'next/image'
+import { cache } from 'react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
-import { useParams } from 'next/navigation'
-import { skipOptimiser } from '@/components/PropertyCard'
-import { COMPANY_LABELS, LISTING_FOR_LABELS } from '@/lib/listingOptions'
-import type { PropertyJSON } from '@/lib/properties'
+import { notFound } from 'next/navigation'
 import EnquiryForm from '@/components/EnquiryForm'
+import JsonLd from '@/components/JsonLd'
+import PropertyGallery from '@/components/PropertyGallery'
+import { COMPANY_LABELS, LISTING_FOR_LABELS } from '@/lib/listingOptions'
+import { ensurePropertiesSeeded, findProperty, toPropertyJSON } from '@/lib/properties'
+import { BUSINESS_REF, SITE_URL, breadcrumbs, pageMetadata } from '@/lib/seo'
 
-export default function PropertyDetailPage() {
-  const { id } = useParams()
-  const [property, setProperty] = useState<PropertyJSON | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [currentImage, setCurrentImage] = useState(0)
+// Shared by the metadata and the page, so the database is read once per request.
+// Drafts are treated as missing.
+const loadProperty = cache(async (id: string) => {
+  await ensurePropertiesSeeded()
+  const row = await findProperty(id)
+  const property = row ? toPropertyJSON(row) : null
+  return property && property.status !== 'draft' ? property : null
+})
 
-  useEffect(() => {
-    // A 404 means the listing was removed or is a draft
-    fetch(`/api/properties/${id}`)
-      .then((response) => (response.ok ? response.json() : null))
-      .then(setProperty)
-      .catch((error) => console.error('Error fetching property:', error))
-      .finally(() => setLoading(false))
-  }, [id])
+export async function generateMetadata({ params }: PageProps<'/properties/[id]'>): Promise<Metadata> {
+  const { id } = await params
+  const property = await loadProperty(id).catch(() => null)
+  if (!property) return { title: 'Property not found', robots: { index: false } }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8F6F2]">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-[#9B1C1C] border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="mt-4 text-[#4A1F12]">Loading property details...</p>
-        </div>
-      </div>
-    )
-  }
+  const facts = [...new Set([property.propertyType, property.measurement, property.bedrooms].filter(Boolean))].join(' · ')
+  const summary = property.description.replace(/\s+/g, ' ').trim()
+  const description = `${property.title} in ${property.location}${facts ? ` (${facts})` : ''}. ${summary}`.slice(0, 160)
+  const area = property.location.split(',')[0].trim()
 
-  if (!property) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8F6F2]">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-[#9B1C1C]">Property Not Found</h2>
-          <Link href="/properties" className="mt-4 inline-block bg-[#9B1C1C] text-white px-6 py-3 rounded-xl">
-            Back to Properties
-          </Link>
-        </div>
-      </div>
-    )
+  return pageMetadata({
+    title: `${property.title} in ${property.location}`,
+    description,
+    keywords: [
+      property.title,
+      `${property.propertyType || 'property'} in ${area}`,
+      `property for sale in ${area}`,
+      `${area} real estate`,
+      ...property.features.slice(0, 4),
+    ],
+    path: `/properties/${id}`,
+    image: property.images[0],
+    imageAlt: `${property.title}, ${property.location}`,
+  })
+}
+
+export default async function PropertyDetailPage({ params }: PageProps<'/properties/[id]'>) {
+  const { id } = await params
+  const property = await loadProperty(id)
+  if (!property) notFound()
+
+  const path = `/properties/${property._id}`
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'RealEstateListing',
+        '@id': `${SITE_URL}${path}`,
+        url: `${SITE_URL}${path}`,
+        name: `${property.title}, ${property.location}`,
+        description: property.description,
+        datePosted: property.createdAt,
+        dateModified: property.updatedAt,
+        image: property.images.map((src) => new URL(src, SITE_URL).href),
+        provider: BUSINESS_REF,
+        contentLocation: { '@type': 'Place', name: property.location },
+      },
+      breadcrumbs([['Home', ''], ['Properties', '/properties'], [property.title, path]]),
+    ],
   }
 
   return (
     <main className="min-h-screen bg-[#F8F6F2] py-12 px-4 md:px-6">
+      <JsonLd data={jsonLd} />
       <div className="max-w-7xl mx-auto">
         {/* Back Button */}
         <Link href="/properties" className="inline-flex items-center gap-2 text-[#9B1C1C] hover:text-[#D4A017] mb-6">
@@ -57,35 +79,7 @@ export default function PropertyDetailPage() {
         </Link>
 
         <div className="grid lg:grid-cols-2 gap-8">
-          {/* Image Gallery */}
-          <div className="space-y-4">
-            <div className="relative h-[420px] md:h-[560px] rounded-2xl overflow-hidden bg-gray-100">
-              {property.images && property.images.length > 0 && (
-                <Image
-                  src={property.images[currentImage]}
-                  alt={property.title}
-                  fill
-                  unoptimized={skipOptimiser(property.images[currentImage])}
-                  className="object-cover"
-                />
-              )}
-            </div>
-            {property.images && property.images.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-2">
-                {property.images.map((img, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setCurrentImage(idx)}
-                    className={`relative w-24 h-24 rounded-lg overflow-hidden flex-shrink-0 ${
-                      currentImage === idx ? 'ring-2 ring-[#D4A017]' : ''
-                    }`}
-                  >
-                    <Image src={img} alt={`View ${idx + 1}`} fill unoptimized={skipOptimiser(img)} className="object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <PropertyGallery images={property.images} alt={`${property.title}, ${property.location}`} />
 
           {/* Property Details */}
           <div className="space-y-6">

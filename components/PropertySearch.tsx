@@ -1,28 +1,17 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import PropertyCard from '@/components/PropertyCard'
 import { COMPANY_LABELS, COMPANY_SLUGS, LISTING_FOR, LISTING_FOR_LABELS } from '@/lib/listingOptions'
 import type { PropertyJSON } from '@/lib/properties'
 
 const NO_FILTERS = { q: '', company: '', listingFor: '', type: '' }
 
-export default function PropertySearch() {
-  const [properties, setProperties] = useState<PropertyJSON[] | null>(null)
-  const [failed, setFailed] = useState(false)
+// properties is null when the listings could not be loaded
+export default function PropertySearch({ properties }: { properties: PropertyJSON[] | null }) {
   const [filters, setFilters] = useState(NO_FILTERS)
 
-  useEffect(() => {
-    fetch('/api/properties')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then(setProperties)
-      .catch((error) => {
-        console.error('Error fetching properties:', error)
-        setFailed(true)
-        setProperties([])
-      })
-  }, [])
-
+  const failed = properties === null
   const all = useMemo(() => properties ?? [], [properties])
   const types = useMemo(() => {
     const own = all.filter((p) => !filters.company || p.company === filters.company)
@@ -80,36 +69,30 @@ export default function PropertySearch() {
         </select>
       </form>
 
-      {properties === null ? (
-        <p className="py-24 text-center text-[#4A1F12]/70">Loading properties…</p>
+      <div className="flex items-center justify-between gap-4 mt-8 mb-5 text-[#4A1F12]">
+        <p aria-live="polite" className="font-semibold">
+          {visible.length} {visible.length === 1 ? 'property' : 'properties'}
+        </p>
+        {filtered && (
+          <button type="button" onClick={() => setFilters(NO_FILTERS)} className="text-sm font-semibold text-[#9B1C1C] underline">
+            Clear filters
+          </button>
+        )}
+      </div>
+      {visible.length === 0 ? (
+        <p className="py-20 text-center text-[#4A1F12]/70">
+          {failed
+            ? 'Properties could not be loaded. Please refresh the page.'
+            : filtered
+              ? 'No properties match these filters.'
+              : 'No properties are listed right now.'}
+        </p>
       ) : (
-        <>
-          <div className="flex items-center justify-between gap-4 mt-8 mb-5 text-[#4A1F12]">
-            <p aria-live="polite" className="font-semibold">
-              {visible.length} {visible.length === 1 ? 'property' : 'properties'}
-            </p>
-            {filtered && (
-              <button type="button" onClick={() => setFilters(NO_FILTERS)} className="text-sm font-semibold text-[#9B1C1C] underline">
-                Clear filters
-              </button>
-            )}
-          </div>
-          {visible.length === 0 ? (
-            <p className="py-20 text-center text-[#4A1F12]/70">
-              {failed
-                ? 'Properties could not be loaded. Please refresh the page.'
-                : filtered
-                  ? 'No properties match these filters.'
-                  : 'No properties are listed right now.'}
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {visible.map((p) => (
-                <PropertyCard key={p._id} property={p} showCompany />
-              ))}
-            </div>
-          )}
-        </>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {visible.map((p, i) => (
+            <PropertyCard key={p._id} property={p} showCompany first={i === 0} />
+          ))}
+        </div>
       )}
     </>
   )

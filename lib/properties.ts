@@ -83,14 +83,15 @@ export function toPropertyJSON(r: Row): PropertyJSON {
   }
 }
 
-export async function insertProperty(p: PropertyInput) {
+export async function insertProperty(p: PropertyInput, id: string = randomUUID()) {
   const sql = await db()
   const rows = await sql`
     INSERT INTO properties (id, company, listing_for, title, location, price, property_type, measurement, bedrooms, bathrooms, balconies,
       security_deposit, year, description, features, images, videos, status, featured)
-    VALUES (${randomUUID()}, ${p.company}, ${p.listingFor}, ${p.title}, ${p.location}, ${p.price}, ${p.propertyType}, ${p.measurement}, ${p.bedrooms}, ${p.bathrooms},
+    VALUES (${id}, ${p.company}, ${p.listingFor}, ${p.title}, ${p.location}, ${p.price}, ${p.propertyType}, ${p.measurement}, ${p.bedrooms}, ${p.bathrooms},
       ${p.balconies}, ${p.securityDeposit}, ${p.year}, ${p.description}, ${p.features}, ${p.images}, ${p.videos},
       ${p.status}, ${p.featured})
+    ON CONFLICT (id) DO NOTHING
     RETURNING *`
   return rows[0]
 }
@@ -118,6 +119,14 @@ export async function listCompanyProperties(company: CompanySlug) {
   return rows.map(toPropertyJSON)
 }
 
+// Every listing visitors may see, for the search page
+export async function listPublicProperties() {
+  await ensurePropertiesSeeded()
+  const sql = await db()
+  const rows = await sql`SELECT * FROM properties WHERE status <> 'draft' ORDER BY featured DESC, created_at DESC`
+  return rows.map(toPropertyJSON)
+}
+
 export async function findProperty(id: string) {
   if (!isId(id)) return undefined
   const sql = await db()
@@ -125,9 +134,11 @@ export async function findProperty(id: string) {
   return rows[0] as Row | undefined
 }
 
-// The four listings that used to be hard-coded, inserted once into an empty collection
-const SEED: (Partial<PropertyInput> & { company: CompanySlug })[] = [
+// The four listings that used to be hard-coded, inserted once into an empty collection.
+// Fixed ids keep their page addresses the same if the database is ever created again.
+const SEED: (Partial<PropertyInput> & { id: string; company: CompanySlug })[] = [
   {
+    id: '7f0d7c52-5b0e-4b61-9d0a-3c1f0a6e1001',
     company: 'developers',
     title: '1500 sq ft Residential Plot',
     location: 'Doddakanahalli, Bengaluru',
@@ -141,6 +152,7 @@ const SEED: (Partial<PropertyInput> & { company: CompanySlug })[] = [
     features: ['Corner Plot', 'East Facing', 'All Approvals Done', 'Ready to Build'],
   },
   {
+    id: '7f0d7c52-5b0e-4b61-9d0a-3c1f0a6e1002',
     company: 'real-estate',
     title: '4800 sq ft Land with 16 Units',
     location: 'Kasavanahalli, Bengaluru',
@@ -154,6 +166,7 @@ const SEED: (Partial<PropertyInput> & { company: CompanySlug })[] = [
     features: ['Fully Rented', 'Regular Income', 'Prime Location', 'High Appreciation'],
   },
   {
+    id: '7f0d7c52-5b0e-4b61-9d0a-3c1f0a6e1003',
     company: 'real-estate',
     title: 'Koramangala Premium Property',
     location: 'Koramangala, Bengaluru',
@@ -167,6 +180,7 @@ const SEED: (Partial<PropertyInput> & { company: CompanySlug })[] = [
     features: ['Prime Koramangala', 'High Rental Income', 'Mixed Use Property', 'Modern Construction'],
   },
   {
+    id: '7f0d7c52-5b0e-4b61-9d0a-3c1f0a6e1004',
     company: 'real-estate',
     title: 'Legacy Commercial Building',
     location: 'Koramangala, Bengaluru',
@@ -191,7 +205,7 @@ export async function ensurePropertiesSeeded() {
   if (!done) {
     const [{ count }] = await sql`SELECT count(*) AS count FROM properties`
     await sql`PRAGMA user_version = 1`
-    if (count === 0) for (const p of SEED) await insertProperty(propertyInput.parse(p))
+    if (count === 0) for (const { id, ...p } of SEED) await insertProperty(propertyInput.parse(p), id)
   }
   seeded = true
 }

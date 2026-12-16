@@ -265,3 +265,29 @@ body {
 .animate-fade-up {
   animation: fade-up 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+
+/* Decorative colour spots: fade the edges with a mask instead of a 64px blur,
+   which is one of the slowest things a phone can draw */
+.blur-3xl.rounded-full {
+  filter: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent);
+}
+
+/* Sections below the first screen: the browser skips them until they are about to be seen.
+   The size is only a first guess for the scroll bar; the real height is remembered after that. */
+.lazy-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

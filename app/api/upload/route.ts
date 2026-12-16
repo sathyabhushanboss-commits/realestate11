@@ -2,15 +2,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import { promises as fs } from 'fs'
 import path from 'path'
 import { randomUUID } from 'crypto'
+import sharp from 'sharp'
 import { requireApiSession } from '@/lib/auth'
 import { isCompanySlug, UPLOADS_DIR } from '@/lib/companies'
 
-const IMAGE_TYPES: Record<string, string> = {
-  'image/jpeg': '.jpg',
-  'image/png': '.png',
-  'image/webp': '.webp',
-  'image/avif': '.avif',
-}
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 const VIDEO_TYPES: Record<string, string> = {
   'video/mp4': '.mp4',
   'video/webm': '.webm',
@@ -36,7 +32,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'No file uploaded' }, { status: 400 })
   }
 
-  const isImage = file.type in IMAGE_TYPES
+  const isImage = IMAGE_TYPES.includes(file.type)
   const isVideo = file.type in VIDEO_TYPES
   if (!isImage && !isVideo) {
     return NextResponse.json(
@@ -53,12 +49,26 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const ext = isImage ? IMAGE_TYPES[file.type] : VIDEO_TYPES[file.type]
+  let data: Buffer = Buffer.from(await file.arrayBuffer())
+  if (isImage) {
+    // Phone photos are several MB: save them as WebP, at most 1920px, without location data
+    try {
+      data = await sharp(data)
+        .rotate()
+        .resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toBuffer()
+    } catch {
+      return NextResponse.json({ error: 'This photo could not be read. Please try another file' }, { status: 400 })
+    }
+  }
+
+  const ext = isImage ? '.webp' : VIDEO_TYPES[file.type]
   const fileName = `${randomUUID()}${ext}`
   const dir = path.join(UPLOADS_DIR, slug)
 
   await fs.mkdir(dir, { recursive: true })
-  await fs.writeFile(path.join(dir, fileName), Buffer.from(await file.arrayBuffer()))
+  await fs.writeFile(path.join(dir, fileName), data)
 
   return NextResponse.json({
     url: `/api/media/${slug}/${fileName}`,

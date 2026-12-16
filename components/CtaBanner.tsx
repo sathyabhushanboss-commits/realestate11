@@ -31,7 +31,7 @@ const CONTACTS = [
 
 export default function CtaBanner() {
   return (
-    <section className="relative overflow-hidden bg-ruby font-sans" aria-labelledby="cta-heading">
+    <section className="lazy-section relative overflow-hidden bg-ruby font-sans" aria-labelledby="cta-heading">
       {/* Gold and maroon light, all from the logo palette */}
       <div className="absolute inset-0 bg-gradient-to-br from-ruby via-ruby-dark to-ink" />
       <div className="absolute -top-48 -right-32 w-[560px] h-[560px] rounded-full bg-gold/20 blur-3xl" />

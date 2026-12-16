@@ -199,8 +199,8 @@ export default function Footer() {
                   Email
                 </p>
 
-                <a href="mailto:hello@srimeghalakshmi.in" className="block mt-3 text-white/80 text-lg break-words hover:text-[#D4A017] transition-colors">
-                  hello@srimeghalakshmi.in
+                <a href="mailto:hello@srimeghalakshmigroup.in" className="block mt-3 text-white/80 text-lg break-words hover:text-[#D4A017] transition-colors">
+                  hello@srimeghalakshmigroup.in
                 </a>
               </div>
             </div>

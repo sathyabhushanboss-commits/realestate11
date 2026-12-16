@@ -2,16 +2,15 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 
 // Only follow same-site relative paths after login (prevents open redirects)
 function safeNext(value: string | null) {
-  return value && value.startsWith('/') && !value.startsWith('//') ? value : null
+  return value && /^\/(?![\/\\])[^\s\\]*$/.test(value) ? value : null
 }
 
 // Sign-in only: the site has one fixed admin login (no sign-up, no password reset)
 export default function AuthForm() {
-  const router = useRouter()
   const params = useSearchParams()
   const next = safeNext(params.get('next'))
 
@@ -37,8 +36,8 @@ export default function AuthForm() {
         setError(data.error || 'Sign-in failed. Please try again.')
         return
       }
-      router.replace(next ?? '/admin/dashboard')
-      router.refresh()
+      // Full page load: the router may have cached the signed-out redirect back to this page
+      window.location.replace(next ?? '/admin/dashboard')
     } catch {
       setError('Could not reach the server. Please try again.')
     } finally {

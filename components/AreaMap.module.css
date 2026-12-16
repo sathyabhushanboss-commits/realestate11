@@ -1,0 +1,53 @@
+/* Motion for the Bengaluru map. Pausing off screen and reduced motion for everything inside
+   the map come from CompanyScenes.module.css. */
+
+/* Moves a shape along the road set in its offset-path */
+.ride {
+  transform-box: view-box !important;
+  transform-origin: 0 0 !important;
+  offset-rotate: auto;
+  animation: ride var(--t, 14s) var(--d, 0s) linear infinite;
+}
+.back { animation-direction: reverse; }
+.route { stroke-dasharray: 5 7; animation: route 1.4s linear infinite; }
+.pulse { animation: pulse 6s var(--d, 0s) ease-in-out infinite; }
+.sweep { transform-box: view-box !important; transform-origin: var(--cx) var(--cy) !important; animation: turn 9s linear infinite; }
+.needle { animation: needle 6s ease-in-out infinite; }
+.edge { stroke-dasharray: 10 8; animation: edge 3s linear infinite; }
+
+/* The ten areas take turns in the spotlight, on the map and in the list together */
+.label { animation: label 20s var(--d, 0s) ease-in-out infinite both; }
+.glow { animation: glow 20s var(--d, 0s) ease-in-out infinite both; }
+.chip { position: relative; }
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(100deg, #9b1c1c, #c62828 60%, #d4a017);
+  opacity: 0;
+  animation: glow 20s var(--d, 0s) ease-in-out infinite both;
+}
+.chipText { position: relative; animation: chipText 20s var(--d, 0s) ease-in-out infinite both; }
+.chipDot { position: relative; animation: chipDot 2.4s var(--d, 0s) ease-in-out infinite; }
+
+[data-play] > :not([data-live]) .chip::before,
+[data-play] > :not([data-live]) .chipText,
+[data-play] > :not([data-live]) .chipDot { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chip::before,
+  .chipText,
+  .chipDot { animation: none !important; }
+}
+
+@keyframes ride { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes route { to { stroke-dashoffset: -24; } }
+@keyframes pulse { 50% { opacity: 0.45; } }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes needle { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+@keyframes edge { to { stroke-dashoffset: -36; } }
+@keyframes label { 0%, 12%, 100% { transform: none; } 2%, 10% { transform: scale(1.22); } }
+@keyframes glow { 0%, 12%, 100% { opacity: 0; } 2%, 10% { opacity: 1; } }
+@keyframes chipText { 0%, 12%, 100% { color: #4a1f12; } 2%, 10% { color: #fff; } }
+@keyframes chipDot { 50% { transform: scale(1.5); opacity: 0.6; } }

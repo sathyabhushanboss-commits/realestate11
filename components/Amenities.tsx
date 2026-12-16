@@ -1,161 +1,61 @@
-'use client'
-
+import type { ReactNode } from 'react'
+import PlayInView from '@/components/PlayInView'
 import {
-  Building2,
-  ShieldCheck,
-  Trees,
-  Dumbbell,
-  Waves,
-  Car,
-} from 'lucide-react'
+  AmenityScene, ClubhouseScene, FitnessScene, GreenScene, ParkingScene, PoolScene, SecurityScene,
+} from '@/components/AmenityScenes'
+import motion from './CompanyScenes.module.css'
 
-const amenities = [
-  {
-    icon: Building2,
-    title: 'Clubhouse',
-    desc: 'Luxury clubhouse spaces crafted for modern community living.',
-  },
-
-  {
-    icon: ShieldCheck,
-    title: '24/7 Security',
-    desc: 'Advanced security systems and gated community protection.',
-  },
-
-  {
-    icon: Trees,
-    title: 'Green Spaces',
-    desc: 'Beautiful landscaped gardens and peaceful outdoor environments.',
-  },
-
-  {
-    icon: Dumbbell,
-    title: 'Fitness Center',
-    desc: 'Premium gym and wellness spaces for healthy lifestyles.',
-  },
-
-  {
-    icon: Waves,
-    title: 'Swimming Pool',
-    desc: 'Luxury pool areas designed for relaxation and recreation.',
-  },
-
-  {
-    icon: Car,
-    title: 'Smart Parking',
-    desc: 'Spacious and secure parking with modern access systems.',
-  },
+// wide cards take two columns; on large screens the pool moves to the end of the second row
+const AMENITIES: { title: string; desc: string; scene: ReactNode; from: string; to: string; wide?: boolean; order?: string }[] = [
+  { title: 'Clubhouse', desc: 'Luxury clubhouse spaces crafted for modern community living.', scene: <ClubhouseScene />, from: '#1a0a1c', to: '#6d1f1f', wide: true },
+  { title: '24/7 Security', desc: 'Advanced security systems and gated community protection.', scene: <SecurityScene />, from: '#1d0808', to: '#5c1414' },
+  { title: 'Green Spaces', desc: 'Beautiful landscaped gardens and peaceful outdoor environments.', scene: <GreenScene />, from: '#7a5a1c', to: '#2f5a28' },
+  { title: 'Swimming Pool', desc: 'Luxury pool areas designed for relaxation and recreation.', scene: <PoolScene />, from: '#8a3b1e', to: '#d08a3a', wide: true, order: 'lg:order-last' },
+  { title: 'Fitness Center', desc: 'Premium gym and wellness spaces for healthy lifestyles.', scene: <FitnessScene />, from: '#2a0d0a', to: '#7a1f14' },
+  { title: 'Smart Parking', desc: 'Spacious and secure parking with modern access systems.', scene: <ParkingScene />, from: '#1b0f1f', to: '#4a1f12' },
 ]
 
 export default function Amenities() {
-
   return (
-
-    <section className="relative py-20 md:py-32 px-4 md:px-6 overflow-hidden bg-[#F8F6F2]">
-
-      {/* BACKGROUND */}
-      <div className="absolute inset-0 overflow-hidden">
-
-        <div className="absolute top-[-250px] left-[-250px] w-[700px] h-[700px] rounded-full bg-[#9B1C1C]/10 blur-3xl"></div>
-
-        <div className="absolute bottom-[-250px] right-[-250px] w-[700px] h-[700px] rounded-full bg-[#D4A017]/10 blur-3xl"></div>
-
+    <section className="lazy-section relative overflow-hidden bg-ink py-20 md:py-28" aria-labelledby="amenities-heading">
+      <div className="absolute inset-0" aria-hidden="true">
+        <div className="absolute -top-48 -left-40 w-[560px] h-[560px] rounded-full bg-ruby/50 blur-3xl" />
+        <div className="absolute -bottom-56 -right-40 w-[560px] h-[560px] rounded-full bg-gold/20 blur-3xl" />
       </div>
 
-      <div className="relative max-w-7xl mx-auto">
-
-        {/* HEADING */}
+      <div className="relative max-w-7xl mx-auto px-4 md:px-6">
         <div className="text-center">
-
-          <div className="inline-flex items-center gap-3 bg-white/80 backdrop-blur-xl border border-[#D4A017]/20 rounded-full px-5 py-3 shadow-xl">
-
-            <div className="w-3 h-3 rounded-full bg-[#D4A017] animate-pulse"></div>
-
-            <p className="uppercase tracking-[5px] text-[#9B1C1C] text-xs md:text-sm font-semibold">
-              Premium Amenities
-            </p>
-
-          </div>
-
-          <h2 className="mt-8 text-4xl md:text-7xl font-black text-[#9B1C1C] leading-tight">
-
+          <p className="inline-flex items-center gap-3 rounded-full border border-gold/40 bg-white/5 px-5 py-3 uppercase tracking-[5px] text-gold-soft text-xs md:text-sm font-semibold">
+            <span className="w-2.5 h-2.5 rounded-full bg-gold animate-pulse" />
+            Premium Amenities
+          </p>
+          <h2 id="amenities-heading" className="mt-8 text-4xl md:text-7xl font-black text-white leading-tight">
             Lifestyle Designed
             <br />
-
-            <span className="text-[#D4A017]">
-              For Luxury Living
-            </span>
-
+            <span className="text-gold">For Luxury Living</span>
           </h2>
-
-          <p className="max-w-3xl mx-auto mt-6 md:mt-8 text-base md:text-2xl text-[#4A1F12]/70 leading-relaxed">
-
-            Experience world-class amenities crafted
-            to elevate comfort, wellness,
-            security, and modern luxury lifestyles.
-
+          <p className="max-w-3xl mx-auto mt-6 md:mt-8 text-base md:text-xl text-white/75 leading-relaxed">
+            Experience world-class amenities crafted to elevate comfort, wellness, security, and modern luxury lifestyles.
           </p>
-
         </div>
 
-        {/* GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8 mt-12 md:mt-20">
-
-          {amenities.map((item, index) => {
-
-            const Icon = item.icon
-
-            return (
-
-              <div
-                key={index}
-                className="group relative animate-[float_6s_ease-in-out_infinite]"
-                style={{
-                  animationDelay: `${index * 0.3}s`,
-                }}
-              >
-
-                {/* GLOW */}
-                <div className="absolute inset-0 rounded-[40px] bg-gradient-to-br from-[#9B1C1C]/10 via-[#D4A017]/10 to-[#B76E79]/10 blur-2xl opacity-0 group-hover:opacity-100 transition-all duration-700"></div>
-
-                {/* CARD */}
-                <div className="relative md:min-h-[320px] overflow-hidden rounded-3xl md:rounded-[40px] bg-white/70 backdrop-blur-2xl border border-white/50 p-7 md:p-10 shadow-[0_25px_80px_rgba(0,0,0,0.08)] hover:-translate-y-5 hover:shadow-[0_35px_120px_rgba(155,28,28,0.18)] transition-all duration-700">
-
-                  {/* ICON */}
-                  <div className="w-20 h-20 rounded-[28px] bg-gradient-to-br from-[#9B1C1C] via-[#B76E79] to-[#D4A017] flex items-center justify-center shadow-2xl">
-
-                    <Icon className="w-10 h-10 text-white" />
-
-                  </div>
-
-                  {/* TITLE */}
-                  <h3 className="mt-6 md:mt-10 text-2xl md:text-3xl font-black text-[#9B1C1C]">
-
-                    {item.title}
-
-                  </h3>
-
-                  {/* DESCRIPTION */}
-                  <p className="mt-3 md:mt-6 text-base md:text-lg text-[#4A1F12]/70 leading-relaxed">
-
-                    {item.desc}
-
-                  </p>
-
-                  {/* BORDER */}
-                  <div className="absolute inset-0 rounded-[40px] border border-white/30 pointer-events-none"></div>
-
-                </div>
-
+        <PlayInView className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mt-12 md:mt-16">
+          {AMENITIES.map(({ title, desc, scene, from, to, wide, order = '' }) => (
+            <article
+              key={title}
+              className={`${motion.sweep} ${wide ? 'col-span-2' : ''} ${order} group relative isolate flex flex-col justify-end overflow-hidden rounded-3xl border border-gold/25 min-h-[280px] md:min-h-[340px] shadow-[0_25px_60px_-20px_rgba(0,0,0,0.7)] transition duration-500 hover:border-gold hover:-translate-y-1`}
+            >
+              <div className="absolute inset-0 -z-10 transition-transform duration-700 group-hover:scale-105">
+                <AmenityScene from={from} to={to}>{scene}</AmenityScene>
               </div>
-
-            )
-          })}
-
-        </div>
-
+              <div className="bg-gradient-to-t from-ink via-ink/90 to-transparent px-4 md:px-6 pt-14 pb-5 md:pb-6">
+                <h3 className="text-base md:text-2xl font-black text-white">{title}</h3>
+                <p className="mt-1.5 text-[0.8rem] md:text-base leading-snug text-white/75">{desc}</p>
+              </div>
+            </article>
+          ))}
+        </PlayInView>
       </div>
-
     </section>
   )
 }

@@ -64,7 +64,7 @@ export default function TermsPage() {
       title="Terms & Conditions"
       updated="27 October 2026"
       path="/terms-and-conditions"
-      intro="These terms govern your use of www.srimeghalakshmi.in and the services offered through it by Sri Megha Lakshmi Group and its group companies."
+      intro="These terms govern your use of www.srimeghalakshmigroup.in and the services offered through it by Sri Megha Lakshmi Group and its group companies."
       sections={SECTIONS}
     />
   )

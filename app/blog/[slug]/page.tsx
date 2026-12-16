@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { blogs, Blog } from '../data/blogs'
-import { pageMetadata } from '@/lib/seo'
+import { SITE_URL, pageMetadata } from '@/lib/seo'
 
 // Generate static params for all blogs
 export async function generateStaticParams() {
@@ -95,7 +95,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         </Link>
 
         {/* Blog Content */}
-        <article className="bg-white/80 backdrop-blur-xl rounded-3xl md:rounded-[40px] p-6 md:p-10 lg:p-12 border border-white/40 shadow-[0_20px_60px_rgba(0,0,0,0.06)]">
+        <article className="bg-white/80 rounded-3xl md:rounded-[40px] p-6 md:p-10 lg:p-12 border border-white/40 shadow-[0_20px_60px_rgba(0,0,0,0.06)]">
           {/* Header */}
           <header className="mb-8 md:mb-12">
             <div className="inline-flex items-center gap-2 bg-[#D4A017]/10 text-[#D4A017] px-3 py-1 rounded-full text-xs md:text-sm font-semibold uppercase tracking-wider mb-4">
@@ -158,7 +158,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             </h3>
             <div className="flex flex-wrap gap-3">
               <a
-                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(blog.title)}&url=${encodeURIComponent(`https://srimeghalakshmi.in/blog/${blog.slug}`)}`}
+                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(blog.title)}&url=${encodeURIComponent(`${SITE_URL}/blog/${blog.slug}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-[#1DA1F2] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:opacity-80 transition flex items-center gap-2 shadow-md hover:shadow-lg"
@@ -167,7 +167,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                 Twitter
               </a>
               <a
-                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://srimeghalakshmi.in/blog/${blog.slug}`)}`}
+                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${SITE_URL}/blog/${blog.slug}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-[#0A66C2] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:opacity-80 transition flex items-center gap-2 shadow-md hover:shadow-lg"
@@ -176,7 +176,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                 LinkedIn
               </a>
               <a
-                href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${blog.title} - https://srimeghalakshmi.in/blog/${blog.slug}`)}`}
+                href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${blog.title} - ${SITE_URL}/blog/${blog.slug}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-[#25D366] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:opacity-80 transition flex items-center gap-2 shadow-md hover:shadow-lg"
@@ -207,12 +207,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               name: 'Sri Megha Lakshmi',
               logo: {
                 '@type': 'ImageObject',
-                url: 'https://srimeghalakshmi.in/logo.png',
+                url: `${SITE_URL}/logo.jpeg`,
               },
             },
             mainEntityOfPage: {
               '@type': 'WebPage',
-              '@id': `https://srimeghalakshmi.in/blog/${blog.slug}`,
+              '@id': `${SITE_URL}/blog/${blog.slug}`,
             },
             keywords: blog.keywords.join(', '),
           }),

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { db } from '@/lib/db'
+import { refreshPublicPages } from '@/lib/revalidate'
 import { PROPERTY_STATUSES } from '@/lib/listingOptions'
 import { getSession, requireApiSession } from '@/lib/auth'
 import { ensurePropertiesSeeded, findProperty, isId, propertyInput, toPropertyJSON, updateProperty } from '@/lib/properties'
@@ -33,6 +34,7 @@ export async function PUT(request: NextRequest, ctx: RouteContext<'/api/properti
 
   const row = await updateProperty(id, parsed.data)
   if (!row) return notFound()
+  refreshPublicPages()
   return NextResponse.json(toPropertyJSON(row))
 }
 
@@ -55,7 +57,9 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<'/api/proper
     UPDATE properties SET status = COALESCE(${status}, status), featured = COALESCE(${featured}, featured),
       updated_at = now()
     WHERE id = ${id} RETURNING *`
-  return row ? NextResponse.json(toPropertyJSON(row)) : notFound()
+  if (!row) return notFound()
+  refreshPublicPages()
+  return NextResponse.json(toPropertyJSON(row))
 }
 
 export async function DELETE(_request: NextRequest, ctx: RouteContext<'/api/properties/[id]'>) {
@@ -69,5 +73,6 @@ export async function DELETE(_request: NextRequest, ctx: RouteContext<'/api/prop
   // Foreign keys remove it from saved lists and detach it from enquiries
   const removed = await sql`DELETE FROM properties WHERE id = ${id} RETURNING id`
   if (removed.length === 0) return notFound()
+  refreshPublicPages()
   return NextResponse.json({ ok: true })
 }

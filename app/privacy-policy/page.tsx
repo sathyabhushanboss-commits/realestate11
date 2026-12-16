@@ -79,7 +79,7 @@ export default function PrivacyPolicyPage() {
       title="Privacy Policy"
       updated="27 October 2026"
       path="/privacy-policy"
-      intro="Sri Megha Lakshmi Group respects your privacy. This policy explains what personal data we collect through www.srimeghalakshmi.in, why we collect it, and how we protect it."
+      intro="Sri Megha Lakshmi Group respects your privacy. This policy explains what personal data we collect through www.srimeghalakshmigroup.in, why we collect it, and how we protect it."
       sections={SECTIONS}
     />
   )

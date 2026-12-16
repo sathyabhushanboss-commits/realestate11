@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getSession, requireApiSession } from '@/lib/auth'
+import { refreshPublicPages } from '@/lib/revalidate'
 import { isCompanySlug } from '@/lib/listingOptions'
 import { ensurePropertiesSeeded, insertProperty, propertyInput, toPropertyJSON } from '@/lib/properties'
 
@@ -56,5 +57,6 @@ export async function POST(request: NextRequest) {
   }
 
   const row = await insertProperty(parsed.data)
+  refreshPublicPages()
   return NextResponse.json(toPropertyJSON(row), { status: 201 })
 }

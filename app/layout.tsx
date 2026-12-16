@@ -6,23 +6,24 @@ import './globals.css'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import FloatingContact from '@/components/FloatingContact'
-import CustomCursor from '@/components/CustomCursor'
-import ParticleCursor from '@/components/ParticleCursor'
+import CursorEffects from '@/components/CursorEffects'
 import HideOnAdmin from '@/components/HideOnAdmin'
+import { SITE_URL } from '@/lib/seo'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
-// Used by the admin/user panels and login screens
-const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', display: 'swap' })
+// Only Inter is needed for the top of the public pages; the others load when used
+const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope', display: 'swap', preload: false })
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['500', '600', '700'],
   style: ['normal', 'italic'],
   variable: '--font-cormorant',
   display: 'swap',
+  preload: false,
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.srimeghalakshmi.in'),
+  metadataBase: new URL(SITE_URL),
   
   title: {
     default: 'Sri Megha Lakshmi Group - Best Real Estate & Construction Company in Bangalore',
@@ -53,14 +54,10 @@ export const metadata: Metadata = {
     },
   },
   
-  alternates: {
-    canonical: 'https://www.srimeghalakshmi.in',
-  },
-  
   openGraph: {
     title: 'Sri Megha Lakshmi Group - Trusted Real Estate & Construction Company',
     description: 'Delivering excellence in land development, construction, property sales, and real estate services across Bengaluru.',
-    url: 'https://www.srimeghalakshmi.in',
+    url: SITE_URL,
     siteName: 'Sri Megha Lakshmi Group',
     images: [
       {
@@ -79,9 +76,8 @@ export const metadata: Metadata = {
     images: ['/services/real-estate-apartments-bengaluru-skyline.webp'],
   },
   
-  verification: {
-    google: 'your-google-verification-code', // Add your code here
-  },
+  // Google Search Console > HTML tag. Nothing is added until the code is set.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   
 }
 
@@ -91,7 +87,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable} ${cormorant.variable}`}>
+    <html lang="en-IN" className={`${inter.variable} ${manrope.variable} ${cormorant.variable}`}>
       <body className="bg-[#F8F6F2] overflow-x-hidden">
         <HideOnAdmin>
           <Navbar />
@@ -101,8 +97,7 @@ export default function RootLayout({
           <Footer />
           <FloatingContact />
         </HideOnAdmin>
-        <CustomCursor />
-        <ParticleCursor />
+        <CursorEffects />
       </body>
     </html>
   )

@@ -1,5 +1,3 @@
-'use client'
-
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -68,7 +66,7 @@ export default function AboutPage() {
           {/* LEFT */}
           <div>
             {/* TAG */}
-            <div className="inline-flex items-center gap-3 bg-white/80 backdrop-blur-xl border border-[#D4A017]/20 rounded-full px-4 md:px-6 py-2 md:py-3 shadow-xl">
+            <div className="inline-flex items-center gap-3 bg-white/80 border border-[#D4A017]/20 rounded-full px-4 md:px-6 py-2 md:py-3 shadow-xl">
               <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-[#D4A017] animate-pulse"></div>
               <p className="uppercase tracking-[4px] md:tracking-[6px] text-[#9B1C1C] text-xs md:text-sm font-semibold">
                 Luxury Real Estate
@@ -97,7 +95,7 @@ export default function AboutPage() {
                 <span className="relative z-10">View Properties</span>
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
               </Link>
-              <Link href="/appointment" className="bg-white/80 backdrop-blur-xl border border-[#D4A017]/20 hover:bg-white transition-all duration-500 text-[#9B1C1C] px-7 md:px-10 py-4 md:py-5 rounded-2xl font-semibold shadow-xl">
+              <Link href="/appointment" className="bg-white/80 border border-[#D4A017]/20 hover:bg-white transition-all duration-500 text-[#9B1C1C] px-7 md:px-10 py-4 md:py-5 rounded-2xl font-semibold shadow-xl">
                 Book Site Visit
               </Link>
             </div>
@@ -107,7 +105,7 @@ export default function AboutPage() {
               {['2 BHK', '3 BHK', '4 BHK', 'Luxury'].map((item, index) => (
                 <div
                   key={index}
-                  className="bg-white/70 backdrop-blur-2xl border border-white/50 rounded-2xl md:rounded-[28px] p-5 md:p-6 shadow-xl hover:-translate-y-2 hover:shadow-2xl transition-all duration-700"
+                  className="bg-white/70 border border-white/50 rounded-2xl md:rounded-[28px] p-5 md:p-6 shadow-xl hover:-translate-y-2 hover:shadow-2xl transition-all duration-700"
                 >
                   <h3 className="text-2xl md:text-3xl font-black text-[#9B1C1C]">
                     {item}
@@ -131,7 +129,7 @@ export default function AboutPage() {
                 src="/properties/set3.jpeg"
                 alt="Luxury Homes Bangalore"
                 fill
-                priority
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover hover:scale-105 transition-transform duration-[2500ms]"
               />
 
@@ -177,7 +175,7 @@ export default function AboutPage() {
             {features.map((feature, index) => (
               <div
                 key={index}
-                className="group relative overflow-hidden bg-white/70 backdrop-blur-2xl border border-white/50 rounded-2xl md:rounded-[36px] p-6 md:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.08)] hover:-translate-y-3 md:hover:-translate-y-5 hover:shadow-[0_30px_80px_rgba(155,28,28,0.15)] transition-all duration-700"
+                className="group relative overflow-hidden bg-white/70 border border-white/50 rounded-2xl md:rounded-[36px] p-6 md:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.08)] hover:-translate-y-3 md:hover:-translate-y-5 hover:shadow-[0_30px_80px_rgba(155,28,28,0.15)] transition-all duration-700"
               >
                 <div className="absolute top-0 right-0 w-32 h-32 md:w-40 md:h-40 bg-[#D4A017]/10 rounded-full blur-3xl"></div>
                 <div className="relative w-14 h-14 md:w-20 md:h-20 rounded-2xl md:rounded-3xl bg-gradient-to-br from-[#9B1C1C] to-[#D4A017] mb-5 md:mb-8 group-hover:rotate-6 transition-transform duration-500"></div>
@@ -205,7 +203,7 @@ export default function AboutPage() {
         <div className="relative max-w-7xl mx-auto">
           {/* HEADING */}
           <div className="text-center">
-            <div className="inline-flex items-center gap-2 md:gap-3 bg-white/70 backdrop-blur-xl border border-[#D4A017]/20 rounded-full px-4 md:px-6 py-2 md:py-3 shadow-xl">
+            <div className="inline-flex items-center gap-2 md:gap-3 bg-white/70 border border-[#D4A017]/20 rounded-full px-4 md:px-6 py-2 md:py-3 shadow-xl">
               <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-[#D4A017] animate-pulse"></div>
               <p className="uppercase tracking-[4px] md:tracking-[6px] text-[#9B1C1C] text-xs md:text-sm font-semibold">
                 Our Luxury Process
@@ -242,7 +240,7 @@ export default function AboutPage() {
 
           {/* BOTTOM INDICATOR */}
           <div className="flex justify-center mt-12 md:mt-24">
-            <div className="flex items-center gap-3 md:gap-4 bg-white/70 backdrop-blur-xl border border-white/40 rounded-full px-6 md:px-10 py-3 md:py-5 shadow-[0_20px_60px_rgba(0,0,0,0.08)]">
+            <div className="flex items-center gap-3 md:gap-4 bg-white/70 border border-white/40 rounded-full px-6 md:px-10 py-3 md:py-5 shadow-[0_20px_60px_rgba(0,0,0,0.08)]">
               <div className="w-2 h-2 md:w-4 md:h-4 rounded-full bg-[#9B1C1C] animate-ping"></div>
               <div className="w-2 h-2 md:w-4 md:h-4 rounded-full bg-[#D4A017] animate-pulse"></div>
               <div className="w-2 h-2 md:w-4 md:h-4 rounded-full bg-[#B76E79] animate-bounce"></div>
@@ -295,7 +293,7 @@ function ProcessCard({ item, index }: { item: { number: string; title: string };
         <div className="absolute inset-0 rounded-2xl md:rounded-[40px] bg-gradient-to-br from-[#9B1C1C]/10 via-[#D4A017]/10 to-[#B76E79]/10 blur-2xl opacity-0 group-hover:opacity-100 transition-all duration-700"></div>
 
         {/* CARD */}
-        <div className="relative min-h-[280px] md:min-h-[360px] overflow-hidden rounded-2xl md:rounded-[40px] bg-white/70 backdrop-blur-2xl border border-white/50 p-6 md:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.08)] hover:-translate-y-3 md:hover:-translate-y-5 hover:shadow-[0_35px_120px_rgba(155,28,28,0.18)] transition-all duration-700 flex flex-col justify-between">
+        <div className="relative min-h-[280px] md:min-h-[360px] overflow-hidden rounded-2xl md:rounded-[40px] bg-white/70 border border-white/50 p-6 md:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.08)] hover:-translate-y-3 md:hover:-translate-y-5 hover:shadow-[0_35px_120px_rgba(155,28,28,0.18)] transition-all duration-700 flex flex-col justify-between">
           {/* INNER GLOW */}
           <div className="absolute top-0 right-0 w-32 h-32 md:w-40 md:h-40 bg-[#B76E79]/10 rounded-full blur-3xl"></div>
 

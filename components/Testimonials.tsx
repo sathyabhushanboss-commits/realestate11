@@ -1,5 +1,3 @@
-'use client'
-
 const testimonials = [
   {
     name: 'Rahul Sharma',
@@ -24,7 +22,7 @@ export default function Testimonials() {
 
   return (
 
-    <section className="relative py-20 md:py-32 px-4 md:px-6 overflow-hidden bg-[#F8F6F2]">
+    <section className="lazy-section relative py-20 md:py-32 px-4 md:px-6 overflow-hidden bg-[#F8F6F2]">
 
       {/* BACKGROUND */}
       <div className="absolute inset-0 overflow-hidden">
@@ -40,7 +38,7 @@ export default function Testimonials() {
         {/* HEADING */}
         <div className="text-center">
 
-          <div className="inline-flex items-center gap-3 bg-white/80 backdrop-blur-xl border border-[#D4A017]/20 rounded-full px-5 py-3 shadow-xl">
+          <div className="inline-flex items-center gap-3 bg-white/80 border border-[#D4A017]/20 rounded-full px-5 py-3 shadow-xl">
 
             <div className="w-3 h-3 rounded-full bg-[#D4A017] animate-pulse"></div>
 
@@ -87,7 +85,7 @@ export default function Testimonials() {
               <div className="absolute inset-0 rounded-[40px] bg-gradient-to-br from-[#9B1C1C]/10 via-[#D4A017]/10 to-[#B76E79]/10 blur-2xl opacity-0 group-hover:opacity-100 transition-all duration-700"></div>
 
               {/* CARD */}
-              <div className="relative md:min-h-[320px] overflow-hidden rounded-3xl md:rounded-[40px] bg-white/70 backdrop-blur-2xl border border-white/50 p-7 md:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.08)] hover:-translate-y-5 hover:shadow-[0_35px_120px_rgba(155,28,28,0.18)] transition-all duration-700">
+              <div className="relative md:min-h-[320px] overflow-hidden rounded-3xl md:rounded-[40px] bg-white/70 border border-white/50 p-7 md:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.08)] hover:-translate-y-5 hover:shadow-[0_35px_120px_rgba(155,28,28,0.18)] transition-all duration-700">
 
                 {/* QUOTE */}
                 <div className="text-7xl text-[#D4A017]/20 font-black">

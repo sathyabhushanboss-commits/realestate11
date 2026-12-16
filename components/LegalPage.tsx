@@ -16,7 +16,7 @@ export const LEGAL_LINKS = [
 export const LEGAL_CONTACT = {
   company: 'Sri Megha Lakshmi Group',
   address: 'Shop No. 902, Koramangala, Bengaluru, Karnataka 560034',
-  email: 'hello@srimeghalakshmi.in',
+  email: 'hello@srimeghalakshmigroup.in',
   phone: '+91 9741021116',
 }
 

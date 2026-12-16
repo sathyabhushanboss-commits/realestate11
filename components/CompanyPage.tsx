@@ -1,15 +1,13 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { connection } from 'next/server'
 import { getCompany, type CompanySlug } from '@/lib/companies'
 import { COMPANY_CONTENT, serviceAnchor } from '@/lib/companyContent'
 import { listCompanyProperties } from '@/lib/properties'
-import PropertyCard from '@/components/PropertyCard'
-
-const SITE_URL = 'https://www.srimeghalakshmi.in'
-
-// Uploaded media is streamed from /api/media and skips the image optimiser
-const isUpload = (src: string) => src.startsWith('/api/')
+import AreaMap from '@/components/AreaMap'
+import ProcessSteps from '@/components/ProcessSteps'
+import PropertyCard, { skipOptimiser } from '@/components/PropertyCard'
+import JsonLd from '@/components/JsonLd'
+import { BUSINESS_REF, SITE_URL, breadcrumbs } from '@/lib/seo'
 
 const STATUS_STYLES: Record<string, string> = {
   available: 'bg-green-100 text-green-700',
@@ -25,8 +23,6 @@ const LISTINGS_HEADING: Record<CompanySlug, string> = {
 }
 
 export default async function CompanyPage({ slug }: { slug: CompanySlug }) {
-  // Content is edited by the admin at runtime, so always render per request
-  await connection()
   const company = await getCompany(slug)
   const listings = await listCompanyProperties(slug).catch((error) => {
     // Keep the rest of the page up if the database is unreachable
@@ -49,18 +45,7 @@ export default async function CompanyPage({ slug }: { slug: CompanySlug }) {
         description: content.seoDescription,
         url: pageUrl,
         image: `${SITE_URL}${content.heroImage}`,
-        provider: {
-          '@type': 'RealEstateAgent',
-          name: 'Sri Megha Lakshmi Group',
-          url: SITE_URL,
-          logo: `${SITE_URL}/logo.jpeg`,
-          address: {
-            '@type': 'PostalAddress',
-            addressLocality: 'Bengaluru',
-            addressRegion: 'Karnataka',
-            addressCountry: 'IN',
-          },
-        },
+        provider: BUSINESS_REF,
         areaServed: content.areas.map((area) => ({ '@type': 'Place', name: `${area}, Bengaluru` })),
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
@@ -79,22 +64,13 @@ export default async function CompanyPage({ slug }: { slug: CompanySlug }) {
           acceptedAnswer: { '@type': 'Answer', text: faq.answer },
         })),
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name: company.name, item: pageUrl },
-        ],
-      },
+      breadcrumbs([['Home', ''], [company.name, `/${slug}`]]),
     ],
   }
 
   return (
     <main className="min-h-screen bg-[#F8F6F2]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
-      />
+      <JsonLd data={jsonLd} />
 
       {/* HERO */}
       <section className="relative min-h-[420px] md:min-h-[520px] flex items-end overflow-hidden bg-[#4A1F12]">
@@ -102,9 +78,9 @@ export default async function CompanyPage({ slug }: { slug: CompanySlug }) {
           src={heroImage}
           alt={heroAlt}
           fill
-          priority
+          preload
           sizes="100vw"
-          unoptimized={isUpload(heroImage)}
+          unoptimized={skipOptimiser(heroImage)}
           className="object-cover opacity-70"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
@@ -233,29 +209,9 @@ export default async function CompanyPage({ slug }: { slug: CompanySlug }) {
       </section>
 
       {/* PROCESS */}
-      <section className="max-w-7xl mx-auto px-4 md:px-6 py-14 md:py-16" aria-labelledby="process-heading">
-        <h2 id="process-heading" className="text-2xl md:text-3xl font-bold text-[#9B1C1C] mb-8">
-          How It Works
-        </h2>
-        <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {content.process.map((step, i) => (
-            <li key={step.title} className="bg-white rounded-2xl p-6 border border-[#D4A017]/20 shadow-sm">
-              <span className="text-3xl font-bold text-[#D4A017]">{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="text-lg font-bold text-[#4A1F12] mt-3">{step.title}</h3>
-              <p className="text-[#4A1F12]/75 mt-2 text-sm leading-relaxed">{step.description}</p>
-            </li>
-          ))}
-        </ol>
+      <ProcessSteps steps={content.process} />
 
-        <h2 className="text-xl md:text-2xl font-bold text-[#9B1C1C] mt-14 mb-5">Areas We Serve in Bengaluru</h2>
-        <ul className="flex flex-wrap gap-2.5">
-          {content.areas.map((area) => (
-            <li key={area} className="bg-white border border-[#D4A017]/30 text-[#4A1F12] text-sm px-4 py-2 rounded-full">
-              {area}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <AreaMap areas={content.areas} />
 
       {/* VIDEOS */}
       {company.videos.length > 0 && (
@@ -295,7 +251,8 @@ export default async function CompanyPage({ slug }: { slug: CompanySlug }) {
                   src={src}
                   alt={`${company.name} photo ${i + 1}`}
                   fill
-                  unoptimized
+                  sizes="(max-width: 768px) 50vw, 33vw"
+                  unoptimized={skipOptimiser(src)}
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </a>

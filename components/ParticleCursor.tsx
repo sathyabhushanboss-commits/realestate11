@@ -31,7 +31,7 @@ export default function ParticleCursor() {
 
     if (!ctx) return
 
-    let animationFrameId: number
+    let animationFrameId = 0
 
     let particles: Particle[] = []
 
@@ -97,6 +97,7 @@ export default function ParticleCursor() {
         e.clientX,
         e.clientY
       )
+      if (!animationFrameId) animate()
     }
 
 
@@ -175,13 +176,11 @@ export default function ParticleCursor() {
           particle.life > 0
       )
 
-      animationFrameId =
-        requestAnimationFrame(
-          animate
-        )
+      // Runs only while there is something to draw
+      animationFrameId = particles.length
+        ? requestAnimationFrame(animate)
+        : 0
     }
-
-    animate()
 
     return () => {
       cancelAnimationFrame(

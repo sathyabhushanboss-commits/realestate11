@@ -16,6 +16,8 @@ export interface ServiceItem {
 export interface ProcessStep {
   title: string
   description: string
+  // Which illustration the step shows (components/ProcessSteps.tsx)
+  scene: 'talk' | 'visit' | 'documents' | 'loan' | 'register' | 'design' | 'build' | 'handover'
 }
 
 export interface FaqItem {
@@ -196,10 +198,10 @@ export const COMPANY_CONTENT: Record<CompanySlug, CompanyContent> = {
       },
     ],
     process: [
-      { title: 'Site Visit', description: 'Tour the layout and shortlist plots with our team.' },
-      { title: 'Document Review', description: 'Check approvals, title deeds and the EC with your lawyer.' },
-      { title: 'Booking & Loan', description: 'Reserve your plot and get help with a home loan.' },
-      { title: 'Registration', description: 'Register the sale deed and receive your e-Khata.' },
+      { title: 'Site Visit', description: 'Tour the layout and shortlist plots with our team.', scene: 'visit' },
+      { title: 'Document Review', description: 'Check approvals, title deeds and the EC with your lawyer.', scene: 'documents' },
+      { title: 'Booking & Loan', description: 'Reserve your plot and get help with a home loan.', scene: 'loan' },
+      { title: 'Registration', description: 'Register the sale deed and receive your e-Khata.', scene: 'register' },
     ],
     areas: AREAS,
     faqs: [
@@ -361,10 +363,10 @@ export const COMPANY_CONTENT: Record<CompanySlug, CompanyContent> = {
       },
     ],
     process: [
-      { title: 'Consultation', description: 'Share your plot details, requirements and budget.' },
-      { title: 'Design & Estimate', description: 'Approve the floor plans, elevation and a detailed BOQ.' },
-      { title: 'Construction', description: 'Track progress through stage-wise quality checks.' },
-      { title: 'Handover', description: 'Move in after the final inspection, with a structural warranty.' },
+      { title: 'Consultation', description: 'Share your plot details, requirements and budget.', scene: 'talk' },
+      { title: 'Design & Estimate', description: 'Approve the floor plans, elevation and a detailed BOQ.', scene: 'design' },
+      { title: 'Construction', description: 'Track progress through stage-wise quality checks.', scene: 'build' },
+      { title: 'Handover', description: 'Move in after the final inspection, with a structural warranty.', scene: 'handover' },
     ],
     areas: AREAS,
     faqs: [
@@ -456,8 +458,8 @@ export const COMPANY_CONTENT: Record<CompanySlug, CompanyContent> = {
           'Price negotiation',
           'Home loan and registration support',
         ],
-        image: '/services/real-estate-apartments-bengaluru-skyline.webp',
-        imageAlt: 'Premium residential apartment towers with a landscaped pool deck at dusk in Bengaluru',
+        image: '/services/property-purchase-guidance-house-keys.webp',
+        imageAlt: 'House keys being handed over to a new home owner in front of a row of houses',
       },
       {
         title: 'Residential Rental Services',
@@ -521,15 +523,15 @@ export const COMPANY_CONTENT: Record<CompanySlug, CompanyContent> = {
           'Khata transfer and tax documents',
           'Title verification reports',
         ],
-        image: '/services/property-purchase-land-verification.webp',
-        imageAlt: 'Property documents and survey records being checked with a magnifying glass',
+        image: '/services/legal-documentation-agreement-signing.webp',
+        imageAlt: 'Property agreement being signed with a fountain pen',
       },
     ],
     process: [
-      { title: 'Requirement', description: 'Tell us your budget, location and property type.' },
-      { title: 'Shortlist & Visit', description: 'Visit verified properties chosen for you.' },
-      { title: 'Legal Check', description: 'We verify the title, approvals and dues before you commit.' },
-      { title: 'Registration', description: 'Sign the agreement, register the deed and get the keys.' },
+      { title: 'Requirement', description: 'Tell us your budget, location and property type.', scene: 'talk' },
+      { title: 'Shortlist & Visit', description: 'Visit verified properties chosen for you.', scene: 'visit' },
+      { title: 'Legal Check', description: 'We verify the title, approvals and dues before you commit.', scene: 'documents' },
+      { title: 'Registration', description: 'Sign the agreement, register the deed and get the keys.', scene: 'register' },
     ],
     areas: AREAS,
     faqs: [

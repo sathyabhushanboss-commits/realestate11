@@ -33,7 +33,8 @@ export default function Navbar() {
               src="/logo.jpeg"
               alt="Sri Megha Lakshmi"
               fill
-              priority
+              sizes="70px"
+              loading="eager"
               className="object-contain"
             />
 
@@ -42,9 +43,9 @@ export default function Navbar() {
           {/* BRAND */}
           <div>
 
-            <h1 className="text-2xl md:text-3xl font-bold text-[#9B1C1C] leading-none whitespace-nowrap">
+            <p className="text-2xl md:text-3xl font-bold text-[#9B1C1C] leading-none whitespace-nowrap">
               Sri Megha Lakshmi
-            </h1>
+            </p>
 
             <p className="text-[#D4A017] text-sm mt-1 italic">
               Premium Real Estate
@@ -121,6 +122,7 @@ export default function Navbar() {
           {/* ADMIN (asks for sign-in when needed) */}
           <Link
             href="/admin/dashboard"
+            prefetch={false}
             className="text-[#4A1F12] font-medium text-base 2xl:text-lg hover:text-[#9B1C1C] transition-colors whitespace-nowrap"
           >
             Admin
@@ -139,6 +141,8 @@ export default function Navbar() {
         {/* MOBILE MENU BUTTON */}
         <button
           onClick={() => setOpen(!open)}
+          aria-label="Menu"
+          aria-expanded={open}
           className="xl:hidden flex flex-col gap-1"
         >
 
@@ -206,6 +210,7 @@ export default function Navbar() {
 
             <Link
               href="/admin/dashboard"
+              prefetch={false}
               onClick={() => setOpen(false)}
             >
               Admin

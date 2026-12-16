@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 import {
   Building2,
@@ -33,12 +33,11 @@ export default function PanelShell({
   children: ReactNode
 }) {
   const pathname = usePathname()
-  const router = useRouter()
 
   const logout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' })
-    router.replace('/login')
-    router.refresh()
+    // Full page load, so no admin page stays in the router cache
+    window.location.replace('/login')
   }
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)

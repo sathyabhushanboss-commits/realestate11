@@ -48,7 +48,7 @@ export default function DisclaimerPage() {
       title="Disclaimer"
       updated="27 October 2026"
       path="/disclaimer"
-      intro="Please read this disclaimer before relying on any information shown on www.srimeghalakshmi.in."
+      intro="Please read this disclaimer before relying on any information shown on www.srimeghalakshmigroup.in."
       sections={SECTIONS}
     />
   )

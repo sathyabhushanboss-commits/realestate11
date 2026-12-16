@@ -1,19 +1,18 @@
-'use client'
-
 import Link from 'next/link'
+import { SITE_URL } from '@/lib/seo'
 import { blogs, Blog } from './data/blogs'
 
 // Blog Card Component - WITHOUT IMAGES
 function BlogCard({ blog }: { blog: Blog }) {
   return (
-    <article className="group bg-white/70 backdrop-blur-xl rounded-2xl overflow-hidden border border-[#D4A017]/10 shadow-[0_20px_60px_rgba(0,0,0,0.06)] hover:-translate-y-3 hover:shadow-[0_30px_80px_rgba(0,0,0,0.12)] transition-all duration-700 flex flex-col h-full">
+    <article className="group bg-white/70 rounded-2xl overflow-hidden border border-[#D4A017]/10 shadow-[0_20px_60px_rgba(0,0,0,0.06)] hover:-translate-y-3 hover:shadow-[0_30px_80px_rgba(0,0,0,0.12)] transition-all duration-700 flex flex-col h-full">
       {/* PLACEHOLDER ICON INSTEAD OF IMAGE */}
       <div className="relative h-[200px] md:h-[240px] overflow-hidden bg-gradient-to-br from-[#9B1C1C]/10 to-[#D4A017]/10 flex-shrink-0 flex items-center justify-center">
         <span className="text-7xl md:text-8xl opacity-60">🏠</span>
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
 
         {/* CATEGORY */}
-        <div className="absolute top-3 md:top-4 left-3 md:left-4 bg-white/90 backdrop-blur-xl text-[#9B1C1C] text-[10px] md:text-xs font-semibold px-2 md:px-3 py-1 md:py-1.5 rounded-full shadow-lg">
+        <div className="absolute top-3 md:top-4 left-3 md:left-4 bg-white/90 text-[#9B1C1C] text-[10px] md:text-xs font-semibold px-2 md:px-3 py-1 md:py-1.5 rounded-full shadow-lg">
           {blog.category}
         </div>
       </div>
@@ -83,7 +82,7 @@ export default function BlogPage() {
       {/* HERO */}
       <section className="relative pt-0 pb-8 md:pb-12 px-4 md:px-6 text-center">
         <div className="relative z-10 max-w-5xl mx-auto">
-          <div className="inline-flex items-center gap-2 md:gap-3 bg-white/70 backdrop-blur-xl border border-[#D4A017]/20 rounded-full px-4 md:px-6 py-2 md:py-3 shadow-xl mb-6 md:mb-8">
+          <div className="inline-flex items-center gap-2 md:gap-3 bg-white/70 border border-[#D4A017]/20 rounded-full px-4 md:px-6 py-2 md:py-3 shadow-xl mb-6 md:mb-8">
             <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-[#D4A017] animate-pulse"></div>
             <p className="uppercase tracking-[3px] md:tracking-[6px] text-[#D4A017] text-xs md:text-sm font-semibold">
               Koramangala & Bangalore Real Estate Insights
@@ -117,7 +116,7 @@ export default function BlogPage() {
       {/* LOCATION COMPARISON */}
       <section className="relative pb-16 md:pb-20 px-4 md:px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-6 md:p-10 border border-[#D4A017]/20">
+          <div className="bg-white/70 rounded-3xl p-6 md:p-10 border border-[#D4A017]/20">
             <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-[#9B1C1C] mb-4 text-center">
               Compare Bangalore&apos;s Top Locations
             </h2>
@@ -192,7 +191,7 @@ export default function BlogPage() {
               name: 'Sri Megha Lakshmi',
               logo: {
                 '@type': 'ImageObject',
-                url: 'https://srimeghalakshmi.in/logo.png',
+                url: `${SITE_URL}/logo.jpeg`,
               },
             },
             mainEntity: {
@@ -210,33 +209,12 @@ export default function BlogPage() {
                   },
                   mainEntityOfPage: {
                     '@type': 'WebPage',
-                    '@id': `https://srimeghalakshmi.in/blog/${blog.slug}`,
+                    '@id': `${SITE_URL}/blog/${blog.slug}`,
                   },
                   keywords: blog.keywords.join(', '),
                 }
               }))
             }
-          }),
-        }}
-      />
-
-      {/* FAQ Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: blogs.flatMap(blog => 
-              blog.faqs.map(faq => ({
-                '@type': 'Question',
-                name: faq.question,
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: faq.answer
-                }
-              }))
-            )
           }),
         }}
       />

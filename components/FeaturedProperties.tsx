@@ -1,12 +1,11 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { connection } from 'next/server'
+import { skipOptimiser } from '@/components/PropertyCard'
 import { db } from '@/lib/db'
 import { ensurePropertiesSeeded, toPropertyJSON, type PropertyJSON } from '@/lib/properties'
 
 // Latest / featured listings from the admin panel, in the site's card style
 export default async function FeaturedProperties() {
-  await connection()
   let properties: PropertyJSON[] = []
   try {
     await ensurePropertiesSeeded()
@@ -22,7 +21,7 @@ export default async function FeaturedProperties() {
   if (properties.length === 0) return null
 
   return (
-    <section className="relative py-20 md:py-28 px-4 md:px-6 overflow-hidden bg-[#F8F6F2]">
+    <section className="lazy-section relative py-20 md:py-28 px-4 md:px-6 overflow-hidden bg-[#F8F6F2]">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-[-200px] right-[-200px] w-[600px] h-[600px] rounded-full bg-[#D4A017]/10 blur-3xl"></div>
       </div>
@@ -30,7 +29,7 @@ export default async function FeaturedProperties() {
       <div className="relative max-w-7xl mx-auto">
         {/* HEADING */}
         <div className="text-center">
-          <div className="inline-flex items-center gap-3 bg-white/80 backdrop-blur-xl border border-[#D4A017]/20 rounded-full px-5 py-3 shadow-xl">
+          <div className="inline-flex items-center gap-3 bg-white/80 border border-[#D4A017]/20 rounded-full px-5 py-3 shadow-xl">
             <div className="w-3 h-3 rounded-full bg-[#D4A017] animate-pulse"></div>
             <p className="uppercase tracking-[3px] md:tracking-[5px] text-[#9B1C1C] text-xs md:text-sm font-semibold">
               Featured Properties
@@ -50,7 +49,7 @@ export default async function FeaturedProperties() {
             <Link
               key={p._id}
               href={`/properties/${p._id}`}
-              className="group block overflow-hidden rounded-3xl md:rounded-[40px] bg-white/70 backdrop-blur-2xl border border-white/50 shadow-[0_25px_80px_rgba(0,0,0,0.08)] hover:-translate-y-2 transition-all duration-700"
+              className="group block overflow-hidden rounded-3xl md:rounded-[40px] bg-white/70 border border-white/50 shadow-[0_25px_80px_rgba(0,0,0,0.08)] hover:-translate-y-2 transition-all duration-700"
             >
               <div className="relative h-[260px] md:h-[300px] overflow-hidden bg-gray-200">
                 {p.images[0] && (
@@ -58,13 +57,13 @@ export default async function FeaturedProperties() {
                     src={p.images[0]}
                     alt={p.title}
                     fill
-                    unoptimized={p.images[0].startsWith('/api/')}
+                    unoptimized={skipOptimiser(p.images[0])}
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover group-hover:scale-110 transition-transform duration-700"
                   />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"></div>
-                <div className="absolute top-4 left-4 bg-white/85 backdrop-blur-xl rounded-full px-4 py-1.5 max-w-[85%]">
+                <div className="absolute top-4 left-4 bg-white/85 rounded-full px-4 py-1.5 max-w-[85%]">
                   <p className="uppercase tracking-[2px] text-[#9B1C1C] text-[10px] md:text-xs font-semibold truncate">{p.location}</p>
                 </div>
               </div>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getCompany, isCompanySlug, saveCompany } from '@/lib/companies'
+import { refreshPublicPages } from '@/lib/revalidate'
 import { requireApiSession } from '@/lib/auth'
 
 const mediaUrl = z.string().trim().min(1).max(500)
@@ -52,5 +53,6 @@ export async function PUT(request: NextRequest, ctx: RouteContext<'/api/companie
   }
 
   const saved = await saveCompany(slug, parsed.data)
+  refreshPublicPages()
   return NextResponse.json(saved)
 }

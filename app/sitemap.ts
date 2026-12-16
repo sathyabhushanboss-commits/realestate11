@@ -2,7 +2,10 @@
 import { MetadataRoute } from 'next'
 import { blogs } from './blog/data/blogs'
 import { db } from '@/lib/db'
+import { ensurePropertiesSeeded } from '@/lib/properties'
 import { SITE_URL } from '@/lib/seo'
+
+export const revalidate = 3600
 
 type Entry = MetadataRoute.Sitemap[number]
 
@@ -24,6 +27,7 @@ const PAGES: [path: string, changeFrequency: Entry['changeFrequency'], priority:
 
 async function propertyEntries(): Promise<MetadataRoute.Sitemap> {
   try {
+    await ensurePropertiesSeeded()
     const sql = await db()
     const rows = await sql`SELECT id, updated_at FROM properties WHERE status <> 'draft'`
     return rows.map((row) => ({
@@ -39,17 +43,14 @@ async function propertyEntries(): Promise<MetadataRoute.Sitemap> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date()
   return [
     ...PAGES.map(([path, changeFrequency, priority]) => ({
       url: `${SITE_URL}${path}`,
-      lastModified: now,
       changeFrequency,
       priority,
     })),
     ...blogs.map((blog) => ({
       url: `${SITE_URL}/blog/${blog.slug}`,
-      lastModified: now,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),

@@ -1,6 +1,16 @@
 import PropertySearch from '@/components/PropertySearch'
+import { listPublicProperties } from '@/lib/properties'
 
-export default function PropertiesPage() {
+// Refreshed every 5 minutes, and immediately when the admin changes a listing
+export const revalidate = 300
+
+export default async function PropertiesPage() {
+  // null tells the search box that the listings could not be loaded
+  const properties = await listPublicProperties().catch((error) => {
+    console.error('PropertiesPage: listings unavailable', error)
+    return null
+  })
+
   return (
     <main className="min-h-screen bg-[#F8F6F2]">
       <section className="bg-[#4A1F12] pt-12 md:pt-16 pb-24">
@@ -12,7 +22,7 @@ export default function PropertiesPage() {
         </div>
       </section>
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 -mt-14 pb-20">
-        <PropertySearch />
+        <PropertySearch properties={properties} />
       </div>
     </main>
   )
