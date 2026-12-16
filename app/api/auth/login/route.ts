@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { findUserByEmail, isFixedAdminEmail, isFixedAdminLogin, startFixedAdminSession, startSession, verifyPassword } from '@/lib/auth'
+import { findUserByEmail, isAdminPasswordSet, isFixedAdminEmail, isFixedAdminLogin, startFixedAdminSession, startSession, verifyPassword } from '@/lib/auth'
 
 const schema = z.object({
   email: z.string().trim().toLowerCase(),
@@ -17,6 +17,10 @@ export async function POST(request: NextRequest) {
   try {
     // The fixed admin login is checked first and needs no database
     if (isFixedAdminEmail(email)) {
+      if (!isAdminPasswordSet()) {
+        console.error('ADMIN_PASSWORD is not set in the environment')
+        return NextResponse.json({ error: 'Admin password is not set on the server (ADMIN_PASSWORD).' }, { status: 503 })
+      }
       if (!(await isFixedAdminLogin(email, password))) {
         return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 })
       }

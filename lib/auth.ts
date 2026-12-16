@@ -101,16 +101,25 @@ export async function requireApiSession(role?: Role): Promise<Guard> {
 const DEFAULT_ADMIN_EMAIL = 'hello@srimeghalakshmigroup.in'
 export const FIXED_ADMIN_ID = 'admin'
 
+// Values pasted into a hosting dashboard often pick up spaces or surrounding quotes
+function cleanEnv(value: string | undefined) {
+  return (value ?? '').trim().replace(/^(["'])(.*)\1$/, '$2').trim()
+}
+
+export function isAdminPasswordSet() {
+  return cleanEnv(process.env.ADMIN_PASSWORD) !== ''
+}
+
 export function isFixedAdminEmail(email: string) {
-  const adminEmail = (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim().toLowerCase()
-  return Boolean(process.env.ADMIN_PASSWORD) && email.trim().toLowerCase() === adminEmail
+  const adminEmail = (cleanEnv(process.env.ADMIN_EMAIL) || DEFAULT_ADMIN_EMAIL).toLowerCase()
+  return email.trim().toLowerCase() === adminEmail
 }
 
 export async function isFixedAdminLogin(email: string, password: string) {
-  const adminPassword = process.env.ADMIN_PASSWORD
+  const adminPassword = cleanEnv(process.env.ADMIN_PASSWORD)
   if (!adminPassword || !isFixedAdminEmail(email)) return false
   // Compare digests so the check takes the same time whatever was typed
-  const a = createHash('sha256').update(password).digest()
+  const a = createHash('sha256').update(password.trim()).digest()
   const b = createHash('sha256').update(adminPassword).digest()
   return timingSafeEqual(a, b)
 }
