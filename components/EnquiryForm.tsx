@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 
 type EnquiryType = 'enquiry' | 'site-visit' | 'contact'
@@ -21,14 +21,6 @@ export default function EnquiryForm({
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '', preferredDate: '' })
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [error, setError] = useState('')
-
-  // Prefill for signed-in users
-  useEffect(() => {
-    fetch('/api/account')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((u) => u && setForm((f) => ({ ...f, name: f.name || u.name, phone: f.phone || u.phone, email: f.email || u.email })))
-      .catch(() => {})
-  }, [])
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }))

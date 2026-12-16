@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { connection } from 'next/server'
 import { getCompany, type CompanySlug } from '@/lib/companies'
 import { COMPANY_CONTENT, serviceAnchor } from '@/lib/companyContent'
+import { listCompanyProperties } from '@/lib/properties'
+import PropertyCard from '@/components/PropertyCard'
 
 const SITE_URL = 'https://www.srimeghalakshmi.in'
 
@@ -16,10 +18,21 @@ const STATUS_STYLES: Record<string, string> = {
   'coming soon': 'bg-sky-100 text-sky-700',
 }
 
+const LISTINGS_HEADING: Record<CompanySlug, string> = {
+  developers: 'Plots & Layouts',
+  constructions: 'Our Projects & Packages',
+  'real-estate': 'Properties for Sale & Rent',
+}
+
 export default async function CompanyPage({ slug }: { slug: CompanySlug }) {
   // Content is edited by the admin at runtime, so always render per request
   await connection()
   const company = await getCompany(slug)
+  const listings = await listCompanyProperties(slug).catch((error) => {
+    // Keep the rest of the page up if the database is unreachable
+    console.error('CompanyPage: listings unavailable', error)
+    return []
+  })
   const content = COMPANY_CONTENT[slug]
   const heroImage = company.images[0] ?? content.heroImage
   const heroAlt = company.images[0] ? company.name : content.heroAlt
@@ -140,6 +153,25 @@ export default async function CompanyPage({ slug }: { slug: CompanySlug }) {
           </aside>
         )}
       </section>
+
+      {/* LISTINGS (managed on the admin dashboard) */}
+      {listings.length > 0 && (
+        <section id="listings" className="max-w-7xl mx-auto px-4 md:px-6 pb-14 md:pb-20 scroll-mt-28" aria-labelledby="listings-heading">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <h2 id="listings-heading" className="text-2xl md:text-4xl font-bold text-[#9B1C1C]">
+              {LISTINGS_HEADING[slug]}
+            </h2>
+            <Link href="/properties" className="text-[#9B1C1C] font-semibold underline">
+              Search all properties
+            </Link>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {listings.map((p) => (
+              <PropertyCard key={p._id} property={p} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* SERVICES */}
       <section className="bg-white py-14 md:py-20" aria-labelledby="services-heading">

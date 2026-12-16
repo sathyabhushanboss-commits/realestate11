@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/seo'
 export const metadata = pageMetadata({
   title: 'Terms & Conditions',
   description:
-    'Terms and conditions for using the Sri Megha Lakshmi Group website, property listings, site-visit bookings and user accounts.',
+    'Terms and conditions for using the Sri Megha Lakshmi Group website, property listings and site-visit bookings.',
   keywords: ['terms and conditions', 'website terms', 'property listing terms'],
   path: '/terms-and-conditions',
 })
@@ -23,14 +23,6 @@ const SECTIONS: LegalSection[] = [
     ],
   },
   {
-    heading: 'User accounts',
-    list: [
-      'You must give accurate information and verify your email address when registering.',
-      'Keep your password and one-time codes confidential. You are responsible for activity on your account.',
-      'We may suspend or close accounts that are misused, used fraudulently or used to break these terms.',
-    ],
-  },
-  {
     heading: 'Enquiries and site visits',
     list: [
       'Submitting an enquiry or booking a site visit does not reserve or allot any property.',
@@ -44,7 +36,7 @@ const SECTIONS: LegalSection[] = [
     list: [
       'Submit false, misleading or another person’s information.',
       'Copy, scrape or republish listings, images or content without written permission.',
-      'Try to access the admin area, other users’ accounts or our systems without authorisation.',
+      'Try to access the admin area or our systems without authorisation.',
       'Upload or send malicious code, spam or unlawful content.',
     ],
   },

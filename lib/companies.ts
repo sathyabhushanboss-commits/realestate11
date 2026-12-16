@@ -1,12 +1,12 @@
 import path from 'path'
 import { db, iso, list, type Row } from './db'
+import { COMPANY_SLUGS, isCompanySlug, type CompanySlug } from './listingOptions'
 
 // Uploaded media stays on disk; page content lives in Postgres
 export const STORAGE_DIR = path.join(process.cwd(), 'storage')
 export const UPLOADS_DIR = path.join(STORAGE_DIR, 'uploads')
 
-export const COMPANY_SLUGS = ['developers', 'constructions', 'real-estate'] as const
-export type CompanySlug = (typeof COMPANY_SLUGS)[number]
+export { COMPANY_SLUGS, isCompanySlug, type CompanySlug }
 
 export interface PriceItem {
   id: string
@@ -84,10 +84,6 @@ const DEFAULTS: Record<CompanySlug, Company> = {
     priceNote: 'Listed prices are as quoted by owners and are negotiable.',
     updatedAt: new Date(0).toISOString(),
   },
-}
-
-export function isCompanySlug(value: string): value is CompanySlug {
-  return (COMPANY_SLUGS as readonly string[]).includes(value)
 }
 
 async function readAll(): Promise<Record<CompanySlug, Company>> {

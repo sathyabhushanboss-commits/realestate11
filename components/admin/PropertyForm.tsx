@@ -4,17 +4,19 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
+import {
+  COMPANY_LABELS,
+  COMPANY_SLUGS,
+  DEFAULT_LISTING_FOR,
+  LISTING_FOR,
+  LISTING_FOR_LABELS,
+  PROPERTY_STATUSES,
+  STATUS_LABELS,
+  TYPES_BY_COMPANY,
+  type CompanySlug,
+} from '@/lib/listingOptions'
 import { uploadFile } from '@/lib/uploadClient'
 import type { PropertyInput } from '@/lib/properties'
-
-const PROPERTY_TYPES = [
-  'Apartment for Rent',
-  'Apartment for Sale',
-  'Residential Plot',
-  'Commercial Property',
-  'Independent House',
-  'Villa',
-]
 
 export default function PropertyForm({ id, initial }: { id?: string; initial: PropertyInput }) {
   const router = useRouter()
@@ -33,6 +35,18 @@ export default function PropertyForm({ id, initial }: { id?: string; initial: Pr
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
       set(key, e.target.value as never),
   })
+
+  // Keep an older type that isn't in the list, so editing never loses it
+  const types = TYPES_BY_COMPANY[form.company]
+  const typeOptions = form.propertyType && !types.includes(form.propertyType) ? [form.propertyType, ...types] : types
+
+  const changeCompany = (company: CompanySlug) =>
+    setForm((f) => ({
+      ...f,
+      company,
+      ...(id ? {} : { listingFor: DEFAULT_LISTING_FOR[company] }),
+      propertyType: id || TYPES_BY_COMPANY[company].includes(f.propertyType) ? f.propertyType : '',
+    }))
 
   const handleFiles = async (files: FileList | null, kind: 'images' | 'videos') => {
     if (!files?.length) return
@@ -82,7 +96,7 @@ export default function PropertyForm({ id, initial }: { id?: string; initial: Pr
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Save failed')
-      router.push('/admin/properties')
+      router.push(`/admin/dashboard?company=${form.company}`)
       router.refresh()
     } catch (err) {
       setError((err as Error).message)
@@ -95,6 +109,28 @@ export default function PropertyForm({ id, initial }: { id?: string; initial: Pr
       {/* BASICS */}
       <section className="card p-5 sm:p-7 space-y-5">
         <h2 className="font-semibold text-bronze">Basic details</h2>
+        <fieldset>
+          <legend className="field-label">Show on which page? *</legend>
+          <div className="grid sm:grid-cols-3 gap-3">
+            {COMPANY_SLUGS.map((slug) => (
+              <label
+                key={slug}
+                className={`flex items-center gap-3 rounded-xl border px-4 py-3 cursor-pointer text-sm font-semibold ${
+                  form.company === slug ? 'border-ruby bg-ruby/5 text-ruby' : 'border-bronze/15 text-bronze'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="company"
+                  className="accent-ruby"
+                  checked={form.company === slug}
+                  onChange={() => changeCompany(slug)}
+                />
+                {COMPANY_LABELS[slug]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div>
           <label className="field-label">Title *</label>
           <input className="field" required placeholder="2 BHK Apartment for Rent – Esteem Splendor" {...input('title')} />
@@ -112,17 +148,25 @@ export default function PropertyForm({ id, initial }: { id?: string; initial: Pr
             <label className="field-label">Property type</label>
             <select className="field" {...input('propertyType')}>
               <option value="">Select type</option>
-              {PROPERTY_TYPES.map((t) => (
+              {typeOptions.map((t) => (
                 <option key={t}>{t}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="field-label">Listed for</label>
+            <select className="field" {...input('listingFor')}>
+              {LISTING_FOR.map((v) => (
+                <option key={v} value={v}>{LISTING_FOR_LABELS[v]}</option>
               ))}
             </select>
           </div>
           <div>
             <label className="field-label">Status</label>
             <select className="field" {...input('status')}>
-              <option value="published">Published (visible on site)</option>
-              <option value="draft">Draft (hidden)</option>
-              <option value="sold">Sold / Rented</option>
+              {PROPERTY_STATUSES.map((s) => (
+                <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -299,11 +343,11 @@ export default function PropertyForm({ id, initial }: { id?: string; initial: Pr
             ) : null}
           </p>
           <div className="flex gap-3">
-            <Link href="/admin/properties" className="btn btn-outline flex-1 sm:flex-none">
+            <Link href={`/admin/dashboard?company=${initial.company}`} className="btn btn-outline flex-1 sm:flex-none">
               Cancel
             </Link>
             <button type="submit" disabled={saving || !!uploading} className="btn btn-primary flex-1 sm:flex-none disabled:opacity-60">
-              {saving ? 'Saving…' : id ? 'Save changes' : 'Create property'}
+              {saving ? 'Saving…' : id ? 'Save changes' : 'Add listing'}
             </button>
           </div>
         </div>

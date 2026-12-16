@@ -103,7 +103,7 @@ export default function AdminEnquiriesPage() {
                   <p className="mt-1 font-semibold text-bronze text-lg">{e.name}</p>
                   <p className="text-xs text-bronze/50">
                     {new Date(e.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
-                    {e.user && ' · registered user'}
+                    
                   </p>
                 </div>
                 <select

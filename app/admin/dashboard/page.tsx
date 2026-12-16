@@ -1,56 +1,38 @@
 import Link from 'next/link'
 import { db } from '@/lib/db'
+import { requirePageSession } from '@/lib/auth'
 import { ENQUIRY_SELECT, toEnquiryJSON } from '@/lib/enquiries'
-import { ensurePropertiesSeeded } from '@/lib/properties'
+import { isCompanySlug } from '@/lib/listingOptions'
 import { PageHeader } from '@/components/PanelShell'
+import ListingsManager from '@/components/admin/ListingsManager'
 import StatusBadge from '@/components/StatusBadge'
 
-export default async function AdminDashboard() {
-  await ensurePropertiesSeeded()
+export default async function AdminDashboard({ searchParams }: PageProps<'/admin/dashboard'>) {
+  await requirePageSession('admin')
+  const { company } = await searchParams
   const sql = await db()
-
-  const [[counts], recentRows] = await Promise.all([
-    sql`
-      SELECT (SELECT count(*) FROM properties) AS properties,
-             (SELECT count(*) FROM properties WHERE status = 'published') AS published,
-             (SELECT count(*) FROM users WHERE role = 'user') AS users,
-             (SELECT count(*) FROM enquiries WHERE status = 'new') AS new_enquiries`,
-    sql.query(`${ENQUIRY_SELECT} ORDER BY e.created_at DESC LIMIT 6`),
-  ])
-  const { properties, published, users, new_enquiries: newEnquiries } = counts as Record<string, number>
-  const recent = recentRows.map(toEnquiryJSON)
-
-  const stats = [
-    { label: 'Total properties', value: properties, href: '/admin/properties' },
-    { label: 'Published', value: published, href: '/admin/properties' },
-    { label: 'Registered users', value: users, href: '/admin/users' },
-    { label: 'New enquiries', value: newEnquiries, href: '/admin/enquiries', highlight: newEnquiries > 0 },
-  ]
+  const [{ count: newEnquiries }] = await sql`SELECT count(*) AS count FROM enquiries WHERE status = 'new'`
+  const recent = (await sql.query(`${ENQUIRY_SELECT} ORDER BY e.created_at DESC LIMIT 5`)).map(toEnquiryJSON)
+  const temporaryStorage = Boolean(process.env.VERCEL) && !process.env.DATABASE_PATH
 
   return (
     <>
-      <PageHeader
-        title="Dashboard"
-        description="An overview of your listings and leads"
-        action={
-          <Link href="/admin/properties/new" className="btn btn-primary">
-            + Add Property
-          </Link>
-        }
-      />
+      <PageHeader title="Dashboard" description="Listings for Developers, Constructions and Real Estate" />
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        {stats.map((s) => (
-          <Link key={s.label} href={s.href} className="card p-5 sm:p-6 hover:-translate-y-0.5 transition-transform">
-            <p className="text-xs sm:text-sm text-bronze/60">{s.label}</p>
-            <p className={`font-display text-4xl sm:text-5xl mt-2 ${s.highlight ? 'text-ruby' : 'text-bronze'}`}>{s.value}</p>
-          </Link>
-        ))}
-      </div>
+      {temporaryStorage && (
+        <p role="alert" className="mb-6 rounded-xl border border-ruby/30 bg-ruby/5 px-5 py-4 text-sm text-ruby">
+          <strong>Changes made here will be lost.</strong> This server has no permanent storage, so listings you add can
+          disappear at any time and photo uploads will fail. Connect permanent storage before adding real listings.
+        </p>
+      )}
 
-      <section className="card mt-8 overflow-hidden">
+      <ListingsManager initialTab={isCompanySlug(company) ? company : 'all'} />
+
+      <section className="card mt-10 overflow-hidden">
         <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-bronze/10">
-          <h2 className="font-semibold text-bronze">Latest enquiries</h2>
+          <h2 className="font-semibold text-bronze">
+            Latest enquiries {newEnquiries > 0 && <span className="text-ruby">({newEnquiries} new)</span>}
+          </h2>
           <Link href="/admin/enquiries" className="text-sm text-ruby font-semibold">
             View all →
           </Link>
@@ -60,13 +42,13 @@ export default async function AdminDashboard() {
         ) : (
           <ul className="divide-y divide-bronze/10">
             {recent.map((e) => (
-              <li key={String(e._id)} className="px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
+              <li key={e._id} className="px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="font-medium text-bronze truncate">
                     {e.name} <span className="text-bronze/50 font-normal">· {e.phone}</span>
                   </p>
                   <p className="text-sm text-bronze/60 truncate">
-                    {e.property?.title ?? (e.type === 'contact' ? 'General contact' : 'Site visit request')}
+                    {e.property?.title ?? (e.type === 'site-visit' ? 'Site visit request' : 'General enquiry')}
                   </p>
                 </div>
                 <StatusBadge status={e.status} />

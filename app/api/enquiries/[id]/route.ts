@@ -28,17 +28,13 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<'/api/enquir
 }
 
 export async function DELETE(_request: NextRequest, ctx: RouteContext<'/api/enquiries/[id]'>) {
-  const { session, error } = await requireApiSession()
+  const { error } = await requireApiSession('admin')
   if (error) return error
 
   const { id } = await ctx.params
   if (!isId(id)) return notFound()
 
   const sql = await db()
-  // Users may withdraw their own enquiries; admins may delete any
-  const removed =
-    session.role === 'admin'
-      ? await sql`DELETE FROM enquiries WHERE id = ${id} RETURNING id`
-      : await sql`DELETE FROM enquiries WHERE id = ${id} AND user_id = ${session.sub} RETURNING id`
+  const removed = await sql`DELETE FROM enquiries WHERE id = ${id} RETURNING id`
   return removed.length > 0 ? NextResponse.json({ ok: true }) : notFound()
 }

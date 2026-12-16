@@ -2,8 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { useState } from 'react'
 
 const COMPANIES = [
   { href: '/developers', label: 'Sri Megha Lakshmi Developers' },
@@ -14,23 +13,6 @@ const COMPANIES = [
 export default function Navbar() {
 
   const [open, setOpen] = useState(false)
-  const pathname = usePathname()
-  const [user, setUser] = useState<{ role: 'admin' | 'user' } | null>(null)
-
-  // Who is signed in (re-checked on navigation so login/logout show straight away)
-  useEffect(() => {
-    let cancelled = false
-    fetch('/api/auth/me')
-      .then((r) => r.json())
-      .then((d) => !cancelled && setUser(d.user))
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [pathname])
-
-  const accountHref = user ? (user.role === 'admin' ? '/admin/dashboard' : '/account') : '/login'
-  const accountLabel = user ? (user.role === 'admin' ? 'Admin' : 'My Account') : 'Sign in'
 
   return (
 
@@ -136,12 +118,12 @@ export default function Navbar() {
 
           </nav>
 
-          {/* ACCOUNT */}
+          {/* ADMIN (asks for sign-in when needed) */}
           <Link
-            href={accountHref}
+            href="/admin/dashboard"
             className="text-[#4A1F12] font-medium text-base 2xl:text-lg hover:text-[#9B1C1C] transition-colors whitespace-nowrap"
           >
-            {accountLabel}
+            Admin
           </Link>
 
           {/* CTA BUTTON */}
@@ -223,10 +205,10 @@ export default function Navbar() {
             </Link>
 
             <Link
-              href={accountHref}
+              href="/admin/dashboard"
               onClick={() => setOpen(false)}
             >
-              {accountLabel}
+              Admin
             </Link>
 
             {/* CTA */}

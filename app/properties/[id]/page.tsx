@@ -4,27 +4,14 @@ import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import FavoriteButton from '@/components/FavoriteButton'
+import { skipOptimiser } from '@/components/PropertyCard'
+import { COMPANY_LABELS, LISTING_FOR_LABELS } from '@/lib/listingOptions'
+import type { PropertyJSON } from '@/lib/properties'
 import EnquiryForm from '@/components/EnquiryForm'
-
-interface Property {
-  _id: string
-  title: string
-  location: string
-  price: string
-  images: string[]
-  sqft: string
-  bedrooms: string
-  description: string
-  measurement: string
-  year?: string
-  features: string[]
-  createdAt: string
-}
 
 export default function PropertyDetailPage() {
   const { id } = useParams()
-  const [property, setProperty] = useState<Property | null>(null)
+  const [property, setProperty] = useState<PropertyJSON | null>(null)
   const [loading, setLoading] = useState(true)
   const [currentImage, setCurrentImage] = useState(0)
 
@@ -78,6 +65,7 @@ export default function PropertyDetailPage() {
                   src={property.images[currentImage]}
                   alt={property.title}
                   fill
+                  unoptimized={skipOptimiser(property.images[currentImage])}
                   className="object-cover"
                 />
               )}
@@ -92,7 +80,7 @@ export default function PropertyDetailPage() {
                       currentImage === idx ? 'ring-2 ring-[#D4A017]' : ''
                     }`}
                   >
-                    <Image src={img} alt={`View ${idx + 1}`} fill className="object-cover" />
+                    <Image src={img} alt={`View ${idx + 1}`} fill unoptimized={skipOptimiser(img)} className="object-cover" />
                   </button>
                 ))}
               </div>
@@ -103,7 +91,10 @@ export default function PropertyDetailPage() {
           <div className="space-y-6">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm text-[#D4A017] font-semibold">{property.location}</span>
+                <span className="text-xs font-semibold text-white bg-[#9B1C1C] rounded-full px-3 py-1">
+                  {property.status === 'sold' ? 'Sold / Rented' : LISTING_FOR_LABELS[property.listingFor]}
+                </span>
+                <span className="text-sm text-[#4A1F12]/80 font-semibold">{property.location}</span>
                 {property.year && (
                   <span className="text-sm text-gray-500">Built {property.year}</span>
                 )}
@@ -111,27 +102,38 @@ export default function PropertyDetailPage() {
               <h1 className="text-3xl md:text-4xl font-black text-[#9B1C1C]">{property.title}</h1>
               <div className="flex items-center justify-between gap-4 mt-4">
                 <p className="text-3xl font-bold text-[#D4A017]">{property.price}</p>
-                <FavoriteButton
-                  propertyId={property._id}
-                  className="shrink-0 px-4 py-2 rounded-xl border-2 border-[#9B1C1C]/20 bg-white text-[#9B1C1C] text-sm font-semibold hover:border-[#9B1C1C]"
-                />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 p-4 bg-white rounded-2xl">
+            <dl className="grid grid-cols-2 gap-4 p-4 bg-white rounded-2xl">
+              {[
+                ['Property type', property.propertyType],
+                ['Area', property.measurement],
+                ['Configuration', property.bedrooms],
+                ['Bathrooms', property.bathrooms],
+                ['Balconies', property.balconies],
+                ['Security deposit', property.securityDeposit],
+              ]
+                .filter(([, value]) => value)
+                .map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-[#4A1F12]/60 text-sm">{label}</dt>
+                    <dd className="text-[#9B1C1C] font-bold text-lg">{value}</dd>
+                  </div>
+                ))}
               <div>
-                <p className="text-[#4A1F12]/50 text-sm">Land/Built-up Area</p>
-                <p className="text-[#9B1C1C] font-bold text-lg">{property.measurement || property.sqft}</p>
+                <dt className="text-[#4A1F12]/60 text-sm">Listed by</dt>
+                <dd className="font-bold text-lg">
+                  <Link href={`/${property.company}`} className="text-[#9B1C1C] underline">
+                    {COMPANY_LABELS[property.company]}
+                  </Link>
+                </dd>
               </div>
-              <div>
-                <p className="text-[#4A1F12]/50 text-sm">Configuration</p>
-                <p className="text-[#9B1C1C] font-bold text-lg">{property.bedrooms}</p>
-              </div>
-            </div>
+            </dl>
 
             <div>
               <h2 className="text-xl font-bold text-[#9B1C1C] mb-3">Description</h2>
-              <p className="text-[#4A1F12]/80 leading-relaxed">{property.description}</p>
+              <p className="text-[#4A1F12]/80 leading-relaxed whitespace-pre-line">{property.description}</p>
             </div>
 
             {property.features && property.features.length > 0 && (
@@ -146,6 +148,10 @@ export default function PropertyDetailPage() {
                 </div>
               </div>
             )}
+
+            {property.videos.map((src) => (
+              <video key={src} src={src} controls playsInline preload="metadata" className="w-full rounded-2xl bg-black" />
+            ))}
 
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4">
               <a
@@ -162,7 +168,7 @@ export default function PropertyDetailPage() {
               </Link>
             </div>
 
-            {/* ENQUIRY (saved to the admin panel and the user's account) */}
+            {/* ENQUIRY (saved to the admin panel) */}
             <div id="enquire" className="bg-white rounded-2xl p-5 md:p-7 shadow-sm scroll-mt-28">
               <h2 className="text-xl font-bold text-[#9B1C1C]">Enquire about this property</h2>
               <p className="text-sm text-[#4A1F12]/60 mt-1 mb-5">Our team will get back to you shortly.</p>

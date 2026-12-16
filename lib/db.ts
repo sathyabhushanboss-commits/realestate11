@@ -22,6 +22,8 @@ const SCHEMA = `
   );
   CREATE TABLE IF NOT EXISTS properties (
     id               TEXT PRIMARY KEY,
+    company          TEXT NOT NULL DEFAULT 'real-estate',
+    listing_for      TEXT NOT NULL DEFAULT 'sale',
     title            TEXT NOT NULL,
     location         TEXT NOT NULL,
     price            TEXT NOT NULL,
@@ -87,6 +89,18 @@ export interface Sql {
   query(text: string, params?: unknown[]): Row[]
 }
 
+// Brings databases created before listings belonged to a company up to date, keeping every row
+function migrate(conn: Database.Database) {
+  const columns = conn.prepare('PRAGMA table_info(properties)').all() as { name: string }[]
+  if (columns.some((c) => c.name === 'company')) return
+  conn.exec(`
+    ALTER TABLE properties ADD COLUMN company TEXT NOT NULL DEFAULT 'real-estate';
+    ALTER TABLE properties ADD COLUMN listing_for TEXT NOT NULL DEFAULT 'sale';
+    UPDATE properties SET listing_for = 'rent' WHERE property_type LIKE '%rent%';
+    UPDATE properties SET company = 'developers' WHERE property_type = 'Residential Plot';
+  `)
+}
+
 // SQLite can't bind booleans, dates, arrays or objects directly
 function bindable(value: unknown) {
   if (value === undefined) return null
@@ -111,7 +125,10 @@ function open() {
   conn.pragma('foreign_keys = ON')
   // Same ISO format as the column defaults, so timestamps compare correctly as text
   conn.function('now', () => new Date().toISOString())
-  conn.exec(SCHEMA)
+  conn.transaction(() => {
+    conn.exec(SCHEMA)
+    migrate(conn)
+  }).immediate()
 
   const run = (text: string, params: unknown[]): Row[] => {
     const statement = conn.prepare(text)
@@ -136,12 +153,13 @@ function open() {
   return sql
 }
 
-const globalForDb = globalThis as unknown as { sqlite?: Sql }
+const globalForDb = globalThis as unknown as { sqliteV2?: Sql }
 
 // Kept async so callers don't change if the database ever moves off this machine
 export async function db(): Promise<Sql> {
-  globalForDb.sqlite ??= open()
-  return globalForDb.sqlite
+  // Bump the name when the schema changes so a running dev server reopens and migrates
+  globalForDb.sqliteV2 ??= open()
+  return globalForDb.sqliteV2
 }
 
 export const iso = (value: unknown) => new Date((value as string | Date | null) ?? 0).toISOString()

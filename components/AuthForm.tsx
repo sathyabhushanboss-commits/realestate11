@@ -37,9 +37,7 @@ export default function AuthForm() {
         setError(data.error || 'Sign-in failed. Please try again.')
         return
       }
-      const home = data.role === 'admin' ? '/admin/dashboard' : '/account'
-      // A user can't follow a "next" link into the admin area
-      router.replace(next && (data.role === 'admin' || !next.startsWith('/admin')) ? next : home)
+      router.replace(next ?? '/admin/dashboard')
       router.refresh()
     } catch {
       setError('Could not reach the server. Please try again.')

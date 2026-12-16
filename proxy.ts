@@ -7,14 +7,10 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const session = verifySession(request.cookies.get(AUTH_COOKIE)?.value)
 
-  if (!session) {
+  if (!session || session.role !== 'admin') {
     const url = new URL('/login', request.url)
     url.searchParams.set('next', pathname)
     return NextResponse.redirect(url)
-  }
-
-  if (pathname.startsWith('/admin') && session.role !== 'admin') {
-    return NextResponse.redirect(new URL('/account', request.url))
   }
 
   return NextResponse.next()
@@ -22,5 +18,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // /admin/login is just a redirect to /login, so it must stay reachable
-  matcher: ['/admin', '/admin/((?!login).*)', '/account', '/account/:path*'],
+  matcher: ['/admin', '/admin/((?!login).*)'],
 }

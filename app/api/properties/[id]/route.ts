@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { db } from '@/lib/db'
+import { PROPERTY_STATUSES } from '@/lib/listingOptions'
 import { getSession, requireApiSession } from '@/lib/auth'
 import { ensurePropertiesSeeded, findProperty, isId, propertyInput, toPropertyJSON, updateProperty } from '@/lib/properties'
 
@@ -32,6 +34,28 @@ export async function PUT(request: NextRequest, ctx: RouteContext<'/api/properti
   const row = await updateProperty(id, parsed.data)
   if (!row) return notFound()
   return NextResponse.json(toPropertyJSON(row))
+}
+
+const quickChange = z.object({ status: z.enum(PROPERTY_STATUSES).optional(), featured: z.boolean().optional() })
+
+// Quick changes from the dashboard list, without opening the full form
+export async function PATCH(request: NextRequest, ctx: RouteContext<'/api/properties/[id]'>) {
+  const { error } = await requireApiSession('admin')
+  if (error) return error
+
+  const { id } = await ctx.params
+  if (!isId(id)) return notFound()
+
+  const parsed = quickChange.safeParse(await request.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid change' }, { status: 400 })
+
+  const { status = null, featured = null } = parsed.data
+  const sql = await db()
+  const [row] = await sql`
+    UPDATE properties SET status = COALESCE(${status}, status), featured = COALESCE(${featured}, featured),
+      updated_at = now()
+    WHERE id = ${id} RETURNING *`
+  return row ? NextResponse.json(toPropertyJSON(row)) : notFound()
 }
 
 export async function DELETE(_request: NextRequest, ctx: RouteContext<'/api/properties/[id]'>) {

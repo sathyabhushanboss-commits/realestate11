@@ -6,10 +6,8 @@ export const metadata: Metadata = { title: 'Admin', robots: { index: false } }
 
 const NAV: PanelNavItem[] = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
-  { href: '/admin/properties', label: 'Properties', icon: 'Home' },
   { href: '/admin/enquiries', label: 'Enquiries', icon: 'Inbox' },
-  { href: '/admin/users', label: 'Users', icon: 'Users' },
-  { href: '/admin/companies', label: 'Company Pages', icon: 'Building2' },
+  { href: '/admin/companies', label: 'Page Content', icon: 'Building2' },
 ]
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

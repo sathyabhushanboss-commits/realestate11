@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getSession, requireApiSession } from '@/lib/auth'
+import { isCompanySlug } from '@/lib/listingOptions'
 import { ensurePropertiesSeeded, insertProperty, propertyInput, toPropertyJSON } from '@/lib/properties'
 
-// GET /api/properties?q=koramangala&type=Villa&status=all
+// GET /api/properties?company=developers&for=sale&type=Villa&q=koramangala&status=all
 export async function GET(request: NextRequest) {
   await ensurePropertiesSeeded()
   const params = request.nextUrl.searchParams
@@ -31,6 +32,10 @@ export async function GET(request: NextRequest) {
   }
   const type = params.get('type')
   if (type) add((n) => `property_type = ${n}`, type)
+  const company = params.get('company')
+  if (isCompanySlug(company)) add((n) => `company = ${n}`, company)
+  const listingFor = params.get('for')
+  if (listingFor) add((n) => `listing_for = ${n}`, listingFor)
 
   const sql = await db()
   const rows = await sql.query(

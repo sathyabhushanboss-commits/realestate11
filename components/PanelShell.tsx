@@ -6,18 +6,13 @@ import type { ReactNode } from 'react'
 import {
   Building2,
   ExternalLink,
-  Heart,
-  Home,
   Inbox,
   LayoutDashboard,
   LogOut,
-  UserCog,
-  UserRound,
-  Users,
 } from 'lucide-react'
 
 // Icons are referenced by name so server layouts can pass plain data
-const ICONS = { Building2, Heart, Home, Inbox, LayoutDashboard, UserCog, UserRound, Users }
+const ICONS = { Building2, Inbox, LayoutDashboard }
 export type PanelIcon = keyof typeof ICONS
 
 export interface PanelNavItem {

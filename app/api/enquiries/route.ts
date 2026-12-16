@@ -2,7 +2,7 @@ import { after, NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { getSession, requireApiSession } from '@/lib/auth'
+import { requireApiSession } from '@/lib/auth'
 import { isId } from '@/lib/properties'
 import { ENQUIRY_SELECT, toEnquiryJSON } from '@/lib/enquiries'
 import { sendEnquiryEmails } from '@/lib/mailer'
@@ -17,14 +17,13 @@ const schema = z.object({
   property: z.string().refine(isId, 'Invalid property').optional(),
 })
 
-// Anyone can send an enquiry; logged-in users get it linked to their account
+// Anyone can send an enquiry
 export async function POST(request: NextRequest) {
   const parsed = schema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 })
   }
 
-  const session = await getSession()
   const e = parsed.data
   const id = randomUUID()
 
@@ -32,12 +31,11 @@ export async function POST(request: NextRequest) {
   let propertyTitle: string | null = null
   try {
     const sql = await db()
-    // An account or property that no longer exists is stored as null rather than failing the enquiry
+    // A property that no longer exists is stored as null rather than failing the enquiry
     const [doc] = await sql`
-      INSERT INTO enquiries (id, user_id, property_id, name, email, phone, message, type, preferred_date)
+      INSERT INTO enquiries (id, property_id, name, email, phone, message, type, preferred_date)
       VALUES (
         ${id},
-        (SELECT id FROM users WHERE id = ${session?.sub ?? null}),
         (SELECT id FROM properties WHERE id = ${e.property ?? null}),
         ${e.name}, ${e.email}, ${e.phone}, ${e.message}, ${e.type}, ${e.preferredDate}
       )
@@ -56,18 +54,14 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ ok: true, id }, { status: 201 })
 }
 
-// Admins see every enquiry; users see only their own
+// Admin only
 export async function GET(request: NextRequest) {
-  const { session, error } = await requireApiSession()
+  const { error } = await requireApiSession('admin')
   if (error) return error
 
   const sql = await db()
   const where: string[] = []
   const params: unknown[] = []
-  if (session.role !== 'admin') {
-    params.push(session.sub)
-    where.push(`e.user_id = $${params.length}`)
-  }
   const status = request.nextUrl.searchParams.get('status')
   if (status) {
     params.push(status)

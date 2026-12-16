@@ -1,14 +1,15 @@
 import { randomUUID } from 'crypto'
 import { z } from 'zod'
 import { db, iso, isId, list, type Row } from './db'
+import { COMPANY_SLUGS, LISTING_FOR, PROPERTY_STATUSES, type CompanySlug } from './listingOptions'
 
 export { isId }
-
-export const PROPERTY_STATUSES = ['published', 'draft', 'sold'] as const
 
 const text = (max: number) => z.string().trim().max(max).default('')
 
 export const propertyInput = z.object({
+  company: z.enum(COMPANY_SLUGS, 'Choose a company'),
+  listingFor: z.enum(LISTING_FOR).default('sale'),
   title: z.string().trim().min(3, 'Title is required').max(160),
   location: z.string().trim().min(2, 'Location is required').max(200),
   price: z.string().trim().min(1, 'Price is required').max(80),
@@ -29,6 +30,8 @@ export const propertyInput = z.object({
 export type PropertyInput = z.infer<typeof propertyInput>
 
 export const EMPTY_PROPERTY: PropertyInput = {
+  company: 'real-estate',
+  listingFor: 'sale',
   title: '',
   location: '',
   price: '',
@@ -57,6 +60,8 @@ export interface PropertyJSON extends PropertyInput {
 export function toPropertyJSON(r: Row): PropertyJSON {
   return {
     _id: String(r.id),
+    company: r.company as CompanySlug,
+    listingFor: r.listing_for as PropertyInput['listingFor'],
     title: String(r.title),
     location: String(r.location),
     price: String(r.price),
@@ -81,9 +86,9 @@ export function toPropertyJSON(r: Row): PropertyJSON {
 export async function insertProperty(p: PropertyInput) {
   const sql = await db()
   const rows = await sql`
-    INSERT INTO properties (id, title, location, price, property_type, measurement, bedrooms, bathrooms, balconies,
+    INSERT INTO properties (id, company, listing_for, title, location, price, property_type, measurement, bedrooms, bathrooms, balconies,
       security_deposit, year, description, features, images, videos, status, featured)
-    VALUES (${randomUUID()}, ${p.title}, ${p.location}, ${p.price}, ${p.propertyType}, ${p.measurement}, ${p.bedrooms}, ${p.bathrooms},
+    VALUES (${randomUUID()}, ${p.company}, ${p.listingFor}, ${p.title}, ${p.location}, ${p.price}, ${p.propertyType}, ${p.measurement}, ${p.bedrooms}, ${p.bathrooms},
       ${p.balconies}, ${p.securityDeposit}, ${p.year}, ${p.description}, ${p.features}, ${p.images}, ${p.videos},
       ${p.status}, ${p.featured})
     RETURNING *`
@@ -93,7 +98,7 @@ export async function insertProperty(p: PropertyInput) {
 export async function updateProperty(id: string, p: PropertyInput) {
   const sql = await db()
   const rows = await sql`
-    UPDATE properties SET title = ${p.title}, location = ${p.location}, price = ${p.price},
+    UPDATE properties SET company = ${p.company}, listing_for = ${p.listingFor}, title = ${p.title}, location = ${p.location}, price = ${p.price},
       property_type = ${p.propertyType}, measurement = ${p.measurement}, bedrooms = ${p.bedrooms},
       bathrooms = ${p.bathrooms}, balconies = ${p.balconies}, security_deposit = ${p.securityDeposit},
       year = ${p.year}, description = ${p.description}, features = ${p.features}, images = ${p.images},
@@ -101,6 +106,16 @@ export async function updateProperty(id: string, p: PropertyInput) {
     WHERE id = ${id}
     RETURNING *`
   return rows[0] as Row | undefined
+}
+
+// Public listings for one company page, featured first; sold ones go last
+export async function listCompanyProperties(company: CompanySlug) {
+  await ensurePropertiesSeeded()
+  const sql = await db()
+  const rows = await sql`
+    SELECT * FROM properties WHERE company = ${company} AND status <> 'draft'
+    ORDER BY status = 'sold', featured DESC, created_at DESC`
+  return rows.map(toPropertyJSON)
 }
 
 export async function findProperty(id: string) {
@@ -111,8 +126,9 @@ export async function findProperty(id: string) {
 }
 
 // The four listings that used to be hard-coded, inserted once into an empty collection
-const SEED: Partial<PropertyInput>[] = [
+const SEED: (Partial<PropertyInput> & { company: CompanySlug })[] = [
   {
+    company: 'developers',
     title: '1500 sq ft Residential Plot',
     location: 'Doddakanahalli, Bengaluru',
     price: 'On Request',
@@ -125,6 +141,7 @@ const SEED: Partial<PropertyInput>[] = [
     features: ['Corner Plot', 'East Facing', 'All Approvals Done', 'Ready to Build'],
   },
   {
+    company: 'real-estate',
     title: '4800 sq ft Land with 16 Units',
     location: 'Kasavanahalli, Bengaluru',
     price: 'On Request',
@@ -137,6 +154,7 @@ const SEED: Partial<PropertyInput>[] = [
     features: ['Fully Rented', 'Regular Income', 'Prime Location', 'High Appreciation'],
   },
   {
+    company: 'real-estate',
     title: 'Koramangala Premium Property',
     location: 'Koramangala, Bengaluru',
     price: 'On Request',
@@ -149,6 +167,7 @@ const SEED: Partial<PropertyInput>[] = [
     features: ['Prime Koramangala', 'High Rental Income', 'Mixed Use Property', 'Modern Construction'],
   },
   {
+    company: 'real-estate',
     title: 'Legacy Commercial Building',
     location: 'Koramangala, Bengaluru',
     price: 'On Request',
@@ -166,9 +185,13 @@ let seeded = false
 export async function ensurePropertiesSeeded() {
   if (seeded) return
   const sql = await db()
-  const [{ count }] = await sql`SELECT count(*) AS count FROM properties`
-  if (count === 0) {
-    for (const p of SEED) await insertProperty(propertyInput.parse(p))
+  // user_version marks a database whose samples were already added, so deleting every
+  // listing doesn't bring them back after a restart
+  const [{ user_version: done }] = await sql`PRAGMA user_version`
+  if (!done) {
+    const [{ count }] = await sql`SELECT count(*) AS count FROM properties`
+    await sql`PRAGMA user_version = 1`
+    if (count === 0) for (const p of SEED) await insertProperty(propertyInput.parse(p))
   }
   seeded = true
 }

@@ -12,7 +12,6 @@
     "@hookform/resolvers": "^5.2.2",
     "@supabase/auth-helpers-nextjs": "^0.15.0",
     "@supabase/supabase-js": "^2.105.4",
-    "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.38.0",
@@ -31,7 +30,6 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/bcryptjs": "^2.4.6",
     "@types/better-sqlite3": "^9.6.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^20",
